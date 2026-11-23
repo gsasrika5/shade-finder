@@ -1184,3 +1184,60 @@ section > h3 {
 .expiry-summary[hidden] {
   display: none;
 }
+
+/* Makeup tab: "How it works" folded under the intro, and the optional AI key. */
+.intro .how-it-works {
+  margin-top: 10px;
+}
+
+.intro .how-it-works summary,
+.ai-key summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 6px 0;
+}
+
+.intro .how-it-works ol {
+  margin: 6px 0 0;
+}
+
+details.ai-key {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* Is this right? Yes / No under the color guess. */
+.guess-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.guess-feedback[hidden] {
+  display: none;
+}
+
+.guess-question {
+  font-weight: 600;
+}
+
+.guess-feedback button {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  min-height: 36px;
+}
+
+.guess-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guess-feedback .hint {
+  flex-basis: 100%;
+  margin: 0;
+}

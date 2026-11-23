@@ -134,3 +134,38 @@ export function colorName(rgb) {
   }
   return closest.name;
 }
+
+// How colorful a color is: the gap between its strongest and weakest channel,
+// so gray, black, and white score near 0 and hot pink scores high.
+function colorfulness({ r, g, b }) {
+  return Math.max(r, g, b) - Math.min(r, g, b);
+}
+
+const SPOT_GRID = 9;
+
+// Where to start reading a new photo's color. The middle usually works, since
+// photos are framed around the product. When the middle looks like packaging
+// (a black case, a white background), this looks across the middle 60% of the
+// photo for the most colorful spot instead, which is usually the makeup.
+// Returns the middle if nothing else is more colorful.
+export function startingSpot(imageData, radius) {
+  const { width, height } = imageData;
+  const middle = { x: Math.floor(width / 2), y: Math.floor(height / 2) };
+  if (!looksLikePackaging(averageColor(imageData, middle.x, middle.y, radius))) {
+    return middle;
+  }
+  let best = middle;
+  let bestScore = -1;
+  for (let row = 0; row < SPOT_GRID; row++) {
+    for (let column = 0; column < SPOT_GRID; column++) {
+      const x = Math.floor(width * (0.2 + (0.6 * column) / (SPOT_GRID - 1)));
+      const y = Math.floor(height * (0.2 + (0.6 * row) / (SPOT_GRID - 1)));
+      const color = averageColor(imageData, x, y, radius);
+      if (!looksLikePackaging(color) && colorfulness(color) > bestScore) {
+        best = { x, y };
+        bestScore = colorfulness(color);
+      }
+    }
+  }
+  return best;
+}

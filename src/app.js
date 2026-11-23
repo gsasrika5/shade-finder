@@ -1,6 +1,14 @@
 import { brandCheckLinks } from "./brand-links.js";
 import { forgetSearch, recallSearch, rememberSearch } from "./current-search.js";
-import { averageColor, colorName, findClosestProducts, hexToRgb, looksLikePackaging, rgbToHex } from "./color.js";
+import {
+  averageColor,
+  colorName,
+  findClosestProducts,
+  hexToRgb,
+  looksLikePackaging,
+  rgbToHex,
+  startingSpot,
+} from "./color.js";
 import { renderIdentification } from "./identification-view.js";
 import { identifyProduct, IdentifyError } from "./identify.js";
 import { photoProblem } from "./photo-quality.js";
@@ -57,6 +65,7 @@ const undertoneSelect = document.getElementById("pref-undertone");
 const preferencesSummary = document.getElementById("preferences-summary");
 const colorGuess = document.getElementById("color-guess");
 const colorGuessNote = document.getElementById("color-guess-note");
+const guessFeedback = document.getElementById("guess-feedback");
 const brandCheck = document.getElementById("brand-check");
 const brandCheckHeading = document.getElementById("brand-check-heading");
 const brandCheckLinkList = document.getElementById("brand-check-links");
@@ -68,6 +77,13 @@ let pickedColor = null;
 let latestIdentification = 0;
 let originalPhotoSize = null;
 let pickedSpot = null;
+// The user's answer to the color guess: null (not answered), "confirmed", or
+// "asking" (they said no, so the app asks what it is).
+let guessAnswer = null;
+// True when the Product type was set by answering the guess, so a new photo
+// puts it back to All products instead of hiding other kinds of makeup.
+let categoryFromGuess = false;
+const PRODUCT_TYPES = ["lipstick", "foundation", "blush"];
 let recentProducts = loadRecentProducts();
 let savedShades = loadSavedShades();
 
@@ -147,8 +163,11 @@ async function handlePhoto(file) {
   photoArea.hidden = false;
   originalPhotoSize = { width: image.width, height: image.height };
 
-  // Start from the middle of the photo, where the product usually is.
-  pickShade(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2));
+  resetGuessAnswer();
+  // Start from the middle, or from the most colorful spot near it when the
+  // middle looks like packaging, so the first result is usually the makeup.
+  const start = startingSpot(context.getImageData(0, 0, canvas.width, canvas.height), SAMPLE_RADIUS);
+  pickShade(start.x, start.y, { x: Math.floor(canvas.width / 2), y: Math.floor(canvas.height / 2) });
   identifyPhoto();
 }
 
@@ -216,11 +235,14 @@ function showCloseUp(x, y) {
   zoomContext.stroke();
 }
 
-function pickShade(x, y) {
+// Reads the color at (x, y) and shows matches for it. Photo warnings (dark,
+// blurry, shine) are judged around warningFocus, which is the same spot except
+// for a new photo, where they're judged at the middle the user framed.
+function pickShade(x, y, warningFocus = { x, y }) {
   pickedSpot = { x, y };
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
   pickedColor = averageColor(imageData, x, y, SAMPLE_RADIUS);
-  showPhotoWarning(imageData, { x, y });
+  showPhotoWarning(imageData, warningFocus);
 
   pickedSwatch.style.background = rgbToHex(pickedColor);
   const name = colorName(pickedColor);
@@ -283,11 +305,85 @@ function orderByPreferences(closeMatches, preferences) {
   return shown;
 }
 
+function feedbackButton(label, className, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// Sets the Product type from the user's answer and shows the guess as confirmed.
+function confirmProductType(productType) {
+  if (categorySelect.value !== productType) {
+    categorySelect.value = productType;
+    categoryFromGuess = true;
+  }
+  guessAnswer = "confirmed";
+  renderResults();
+}
+
+// Clears the answer for a new product, and the Product type if the answer set it.
+function resetGuessAnswer() {
+  guessAnswer = null;
+  if (categoryFromGuess) {
+    categorySelect.value = "all";
+    categoryFromGuess = false;
+  }
+}
+
+// Under the guess: "Is this right? ✓ Yes / ✗ No", then either a Change link
+// once confirmed, or "What is it?" with a button for each product type.
+function renderGuessFeedback(productType) {
+  guessFeedback.replaceChildren();
+  guessFeedback.hidden = false;
+  if (guessAnswer === "asking") {
+    const types = document.createElement("div");
+    types.className = "guess-types";
+    for (const type of PRODUCT_TYPES) {
+      types.append(
+        feedbackButton(type.charAt(0).toUpperCase() + type.slice(1), "secondary guess-type", () => confirmProductType(type)),
+      );
+    }
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "If the color looks wrong too, tap right on the makeup in your photo.";
+    guessFeedback.append(types, hint);
+  } else if (guessAnswer === "confirmed") {
+    guessFeedback.append(
+      feedbackButton("Change", "secondary guess-change", () => {
+        guessAnswer = "asking";
+        renderResults();
+      }),
+    );
+  } else {
+    const question = document.createElement("span");
+    question.className = "guess-question";
+    question.textContent = "Is this right?";
+    guessFeedback.append(
+      question,
+      feedbackButton("✓ Yes, that's it", "secondary guess-yes", () => confirmProductType(productType)),
+      feedbackButton("✗ No", "secondary guess-no", () => {
+        guessAnswer = "asking";
+        renderResults();
+      }),
+    );
+  }
+}
+
 function renderColorGuess(matches) {
   const showGuess = pickedColor !== null && currentApiKey() === "";
   colorGuess.hidden = !showGuess;
   colorGuessNote.hidden = !showGuess;
+  guessFeedback.hidden = true;
   if (!showGuess) {
+    return;
+  }
+  if (guessAnswer === "asking") {
+    colorGuess.textContent = "Sorry about that. What is it?";
+    colorGuessNote.hidden = true;
+    renderGuessFeedback(null);
     return;
   }
   if (matches.length === 0) {
@@ -298,7 +394,10 @@ function renderColorGuess(matches) {
   const productType = categorySelect.value === "all" ? closest.category : categorySelect.value;
   const brand = brandInput.value.trim();
   const fromBrand = brand ? ` from ${brand}` : "";
-  colorGuess.textContent = `I think this might be a ${colorName(pickedColor)} ${productType}${fromBrand}, close to ${closest.name} by ${closest.brand}.`;
+  const description = `${colorName(pickedColor)} ${productType}${fromBrand}, close to ${closest.name} by ${closest.brand}`;
+  colorGuess.textContent =
+    guessAnswer === "confirmed" ? `✓ Confirmed: a ${description}.` : `I think this might be a ${description}.`;
+  renderGuessFeedback(productType);
 }
 
 function renderBrandCheck() {
@@ -459,7 +558,10 @@ canvas.addEventListener("click", (event) => {
   pickShade(x, y);
 });
 
-categorySelect.addEventListener("change", renderResults);
+categorySelect.addEventListener("change", () => {
+  categoryFromGuess = false;
+  renderResults();
+});
 sortSelect.addEventListener("change", () => {
   saveSortChoice(sortSelect.value);
   renderResults();
@@ -545,6 +647,8 @@ async function restoreProduct(search) {
   context.drawImage(image, 0, 0);
   photoArea.hidden = false;
   originalPhotoSize = { width: search.originalWidth, height: search.originalHeight };
+  guessAnswer = null;
+  categoryFromGuess = false;
   brandInput.value = search.brand;
   paidPriceInput.value = search.paidPrice;
   if ([...categorySelect.options].some((option) => option.value === search.category)) {
@@ -577,6 +681,7 @@ function clearCurrentProduct() {
   pickedColor = null;
   pickedSpot = null;
   originalPhotoSize = null;
+  resetGuessAnswer();
   photoInput.value = "";
   brandInput.value = "";
   paidPriceInput.value = "";

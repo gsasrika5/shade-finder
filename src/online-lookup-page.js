@@ -76,9 +76,9 @@ function lookupStatus(query, count, searchedFor) {
   }
   const found = `${count} ${count === 1 ? "product" : "products"} with ingredient lists`;
   if (searchedFor !== query) {
-    return `"${query}" isn't in the database yet, so here are ${found} for "${searchedFor}". Ingredients to watch are marked ⚠️.`;
+    return `"${query}" isn't in the database yet, so here are ${found} for "${searchedFor}". Tap Source on any flag to see where it comes from.`;
   }
-  return `Found ${found}. Ingredients to watch are marked ⚠️.`;
+  return `Found ${found}. Tap Source on any flag to see where it comes from.`;
 }
 
 async function lookUp(event) {
@@ -106,7 +106,7 @@ async function lookUp(event) {
 // nothing useful.
 function barcodeStatus(barcode, result) {
   if (result.status === "found") {
-    return `Found barcode ${barcode}. Ingredients to watch are marked ⚠️.`;
+    return `Found barcode ${barcode}. Tap Source on any flag to see where it comes from.`;
   }
   if (result.status === "no-ingredients") {
     return `${result.name} (barcode ${barcode}) is in the database, but without an ingredient list yet. Try searching by name below.`;
