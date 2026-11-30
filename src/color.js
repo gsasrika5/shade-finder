@@ -88,7 +88,23 @@ export function findClosestProducts(targetRgb, products, { category = "all", exc
     })
     .filter((product) => product.match >= MIN_MATCH_PERCENT)
     .sort((a, b) => a.distance - b.distance)
+    .filter(closestShadeOfEachLine())
     .slice(0, limit);
+}
+
+// Keeps only the closest shade of each product line (products are sorted
+// closest first), so the matches are different products, not one lipstick's
+// many shades.
+function closestShadeOfEachLine() {
+  const seenLines = new Set();
+  return (product) => {
+    const line = product.lineId ?? product.id;
+    if (seenLines.has(line)) {
+      return false;
+    }
+    seenLines.add(line);
+    return true;
+  };
 }
 
 // Everyday names for makeup colors, each with a typical shade. A color gets

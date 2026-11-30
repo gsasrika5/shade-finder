@@ -66,9 +66,14 @@ const sources = {
     name: "FDA: OTC skin lightening products",
     url: "https://www.fda.gov/drugs/drug-safety-communications/fda-works-protect-consumers-potentially-harmful-otc-skin-lightening-products",
   },
-  fdaMercury: {
-    name: "FDA: skin products containing mercury",
-    url: "https://www.fda.gov/consumers/health-fraud-scams/skin-products-containing-mercury",
+  mercuryRule: {
+    name: "US rule on mercury in cosmetics (21 CFR 700.13)",
+    url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-G/part-700/subpart-B/section-700.13",
+  },
+  fdaTalc: { name: "FDA: talc", url: "https://www.fda.gov/cosmetics/cosmetic-ingredients/talc" },
+  fdaPfas: {
+    name: "FDA: PFAS in cosmetics",
+    url: "https://www.fda.gov/cosmetics/cosmetic-ingredients/and-polyfluoroalkyl-substances-pfas-cosmetics",
   },
 };
 
@@ -198,8 +203,8 @@ const skincareIngredientsToWatch = [
     group: "mercury",
     pattern: /\bmercur(y|ic|ous)\b|\bthimerosal\b|\bcalomel\b/i,
     level: "restricted",
-    reason: "Not allowed in US cosmetics beyond trace amounts; the FDA warns it can cause serious health problems and turns up in some imported skin lighteners.",
-    source: sources.fdaMercury,
+    reason: "Limited to trace amounts in US cosmetics, except as a preservative in some eye makeup (up to 65 ppm) when nothing safer works; it can cause serious health problems.",
+    source: sources.mercuryRule,
   },
   {
     group: "phthalates",
@@ -215,6 +220,22 @@ const skincareIngredientsToWatch = [
     level: "debated",
     reason: "A preservative the WHO's cancer agency lists as possibly causing cancer, based on animal studies.",
     source: sources.iarcBha,
+  },
+  {
+    group: "talc",
+    pattern: /\btalc\b/i,
+    level: "debated",
+    reason: "A powder that can be contaminated with asbestos when it's mined; the FDA tests talc cosmetics, and some people avoid talc for this reason.",
+    source: sources.fdaTalc,
+  },
+  // PFAS ("forever chemicals") on labels: PTFE and names with perfluoro- or
+  // polyfluoro- in them. Fluoride (as in toothpaste) isn't one.
+  {
+    group: "pfas",
+    pattern: /\bptfe\b|polytetrafluoroethylene|perfluoro|polyfluoro|fluoroalcohol/i,
+    level: "debated",
+    reason: "A \"forever chemical\" (PFAS). The FDA says there isn't enough data to judge most PFAS in cosmetics; it found a few, like PTFE, of low concern.",
+    source: sources.fdaPfas,
   },
   {
     group: "fragrance-allergens",
@@ -241,6 +262,8 @@ export const skincareFlagGroups = [
   { id: "triclosan", label: "Triclosan" },
   { id: "hydroquinone", label: "Hydroquinone" },
   { id: "mercury", label: "Mercury" },
+  { id: "talc", label: "Talc" },
+  { id: "pfas", label: "PFAS (\"forever chemicals\", like PTFE)" },
   { id: "dyes", label: "Dyes" },
 ];
 
@@ -252,11 +275,6 @@ function flagFrom({ level, reason, source }) {
 export function dyeFlag(ingredient) {
   const match = dyesToWatch.find((dye) => dye.pattern.test(ingredient));
   return match ? flagFrom(match) : null;
-}
-
-// Returns why an ingredient is worth watching (as a dye), or null.
-export function dyeWarning(ingredient) {
-  return dyeFlag(ingredient)?.reason ?? null;
 }
 
 // Returns { group, level, reason, source } for a skincare ingredient worth
@@ -274,12 +292,4 @@ export function skincareFlag(ingredient) {
 // null if it isn't on the list.
 export function skincareWarning(ingredient) {
   return skincareFlag(ingredient)?.reason ?? null;
-}
-
-// Ingredients that come from animals, so a product with any of them isn't vegan.
-const animalIngredients =
-  /\bbeeswax\b|\bcera alba\b|\bcarmine\b|\bci ?75470\b|\bcochineal\b|\blanolin\b|\bshellac\b|\bguanine\b|\bhoney\b|\btallow\b|\bcollagen\b|\bkeratin\b|\bsilk\b/i;
-
-export function isAnimalIngredient(ingredient) {
-  return animalIngredients.test(ingredient);
 }

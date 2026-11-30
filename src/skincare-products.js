@@ -1,7 +1,15 @@
-// Sample skincare products. Like the makeup, the brands and products are made
-// up so the app has something to match against; real products will replace
-// them later. Skincare dupes are matched by type and key ingredients, not color.
-import { sampleAnimalTesting } from "./products.js";
+// Sample skincare products for the "Cheaper dupes (demo)" section. The brands
+// and products are made up so the demo has something to match against.
+// Skincare dupes are matched by type and key ingredients, not color.
+
+// Made-up animal testing status for each sample brand.
+const sampleAnimalTesting = {
+  "Luxe Atelier": "tested",
+  "Daily Glow": "cruelty-free",
+  "Petal Lab": "cruelty-free",
+  "Bloom Beauty": "unknown",
+  "Velvet & Co": "tested",
+};
 
 export const skincareTypes = ["serum", "moisturizer", "sunscreen", "cleanser", "toner"];
 

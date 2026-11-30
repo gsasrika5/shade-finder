@@ -1,45 +1,29 @@
 // What the user cares about in a product, and whether a product fits it.
 // Choices are remembered in this browser so they're there next visit.
-import { dyeWarning, isAnimalIngredient } from "./ingredient-flags.js";
-
+//
+// Only a price limit for now: the real makeup data doesn't reliably say
+// whether a product is cruelty-free or vegan, its undertone, or its dyes.
 const PREFERENCES_STORAGE = "shadeFinder.preferences";
 
-export const noPreferences = { crueltyFree: false, noDyes: false, vegan: false, maxPrice: null, undertone: null };
+export const noPreferences = { maxPrice: null };
 
 export function hasPreferences(preferences) {
-  return (
-    preferences.crueltyFree ||
-    preferences.noDyes ||
-    preferences.vegan ||
-    preferences.maxPrice !== null ||
-    preferences.undertone !== null
-  );
+  return preferences.maxPrice !== null;
 }
 
-// One true/false per checked preference: does the product meet it?
+// One true/false per preference that applies to the product. A price limit
+// only applies when the product's price is known in US dollars.
 function checkedPreferenceResults(product, preferences) {
   const results = [];
-  if (preferences.crueltyFree) {
-    results.push(product.animalTesting === "cruelty-free");
-  }
-  if (preferences.noDyes) {
-    results.push(!product.ingredients.some((ingredient) => dyeWarning(ingredient)));
-  }
-  if (preferences.vegan) {
-    results.push(!product.ingredients.some(isAnimalIngredient));
-  }
-  if (preferences.maxPrice !== null) {
+  if (preferences.maxPrice !== null && product.price !== null && product.currency === "USD") {
     results.push(product.price <= preferences.maxPrice);
-  }
-  // Only foundations have an undertone, so it doesn't count for other products.
-  if (preferences.undertone !== null && product.category === "foundation") {
-    results.push(product.undertone === preferences.undertone);
   }
   return results;
 }
 
 export function fitsPreferences(product, preferences) {
-  return checkedPreferenceResults(product, preferences).every((met) => met);
+  const results = checkedPreferenceResults(product, preferences);
+  return results.length > 0 && results.every((met) => met);
 }
 
 // The share of checked preferences the product meets, 0–100, or null when
@@ -54,11 +38,13 @@ export function preferenceFitPercent(product, preferences) {
 }
 
 // Browser storage can be blocked (for example in private windows); the app
-// then still works, it just won't remember the choices.
+// then still works, it just won't remember the choices. Choices saved by
+// older versions (cruelty-free, vegan, and so on) are ignored.
 export function loadPreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFERENCES_STORAGE) ?? "null");
-    return { ...noPreferences, ...saved };
+    const maxPrice = Number(saved?.maxPrice);
+    return { maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null };
   } catch {
     return { ...noPreferences };
   }

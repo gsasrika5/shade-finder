@@ -1,15 +1,19 @@
-// Reads a product barcode from the phone's camera. Android's Chrome can read
-// barcodes on its own; iPhones can't, so there the free barcode-detector
-// library (MIT license) is loaded from jsDelivr the first time Scan is tapped.
+// Reads a product barcode from the phone's camera or from a photo. Android's
+// Chrome can read barcodes on its own; iPhones can't, so there the free
+// barcode-detector library (MIT license) is loaded from jsDelivr the first time
+// it's needed.
 const LIBRARY_URL = "https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/pure/+esm";
 const PRODUCT_FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
 const SCAN_EVERY_MS = 250;
 
+// Uses the browser's own barcode reader when it reads EAN-13, the most common
+// product barcode (it also reads US UPC-A codes, as the same number with a 0 in
+// front), asking only for the formats it supports. Otherwise loads the library.
 async function createDetector() {
   if ("BarcodeDetector" in window) {
     const supported = await window.BarcodeDetector.getSupportedFormats();
-    if (PRODUCT_FORMATS.every((format) => supported.includes(format))) {
-      return new window.BarcodeDetector({ formats: PRODUCT_FORMATS });
+    if (supported.includes("ean_13")) {
+      return new window.BarcodeDetector({ formats: PRODUCT_FORMATS.filter((format) => supported.includes(format)) });
     }
   }
   const { BarcodeDetector } = await import(LIBRARY_URL);
@@ -68,4 +72,18 @@ export async function startScanning(video, onCode) {
   };
   scan();
   return stop;
+}
+
+// Reads a barcode from a photo the user picked. Returns the barcode's digits,
+// or null if the photo has no barcode the reader can find. Throws if the photo
+// can't be opened or the barcode reader can't load.
+export async function readBarcodeFromPhoto(file) {
+  const detector = await createDetector();
+  const photo = await createImageBitmap(file);
+  try {
+    const [barcode] = await detector.detect(photo);
+    return barcode?.rawValue ?? null;
+  } finally {
+    photo.close();
+  }
 }

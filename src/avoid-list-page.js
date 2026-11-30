@@ -1,16 +1,27 @@
-// The "My ingredients to avoid" panel on the Skincare tab: add your own
-// ingredients and choose which kinds of flags you care about.
-import { loadAvoidList, saveAvoidList, validateCustom } from "./avoid-list.js";
+// The "My ingredients to avoid" page: one section for makeup and one for
+// skincare, each with the user's own ingredients and the kinds of flags they
+// care about.
+import { describeAvoidList, loadAvoidList, MAKEUP_GROUPS, makeupPart, saveAvoidList, validateCustom } from "./avoid-list.js";
 import { skincareFlagGroups } from "./ingredient-flags.js";
 
-const summaryText = document.getElementById("avoid-summary");
-const form = document.getElementById("avoid-form");
-const input = document.getElementById("avoid-input");
-const problemText = document.getElementById("avoid-problem");
-const customList = document.getElementById("avoid-custom-list");
-const groupList = document.getElementById("avoid-group-list");
-
 let avoidList = loadAvoidList();
+
+// Each section's element ids start with its prefix, and it reads and writes
+// its own part of the list.
+const sections = [
+  {
+    prefix: "makeup-",
+    groups: MAKEUP_GROUPS.map((id) => skincareFlagGroups.find((group) => group.id === id)),
+    get: () => makeupPart(avoidList),
+    set: (part) => ({ ...avoidList, makeup: part }),
+  },
+  {
+    prefix: "",
+    groups: skincareFlagGroups,
+    get: () => ({ okGroups: avoidList.okGroups, custom: avoidList.custom }),
+    set: (part) => ({ ...avoidList, ...part }),
+  },
+];
 
 function update(changedList) {
   avoidList = changedList;
@@ -18,19 +29,11 @@ function update(changedList) {
   render();
 }
 
-// "2 added · 1 flag off", so the folded panel still says what's in effect.
-function summary() {
-  const parts = [];
-  if (avoidList.custom.length > 0) {
-    parts.push(`${avoidList.custom.length} added`);
-  }
-  if (avoidList.okGroups.length > 0) {
-    parts.push(`${avoidList.okGroups.length} ${avoidList.okGroups.length === 1 ? "flag" : "flags"} off`);
-  }
-  return parts.length > 0 ? parts.join(" · ") : "Nothing added yet";
+function element(section, name) {
+  return document.getElementById(`${section.prefix}avoid-${name}`);
 }
 
-function customItem(entry) {
+function customItem(section, entry) {
   const item = document.createElement("li");
   const name = document.createElement("span");
   name.textContent = `⛔ ${entry}`;
@@ -40,48 +43,57 @@ function customItem(entry) {
   remove.textContent = "Remove";
   remove.setAttribute("aria-label", `Remove ${entry}`);
   remove.addEventListener("click", () => {
-    update({ ...avoidList, custom: avoidList.custom.filter((other) => other !== entry) });
-    problemText.textContent = `Removed ${entry}.`;
+    const part = section.get();
+    update(section.set({ ...part, custom: part.custom.filter((other) => other !== entry) }));
+    element(section, "problem").textContent = `Removed ${entry}.`;
   });
   item.append(name, remove);
   return item;
 }
 
-function groupCheckbox(group) {
+function groupCheckbox(section, group) {
   const label = document.createElement("label");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.value = group.id;
-  checkbox.checked = !avoidList.okGroups.includes(group.id);
+  checkbox.checked = !section.get().okGroups.includes(group.id);
   checkbox.addEventListener("change", () => {
-    const okGroups = checkbox.checked
-      ? avoidList.okGroups.filter((id) => id !== group.id)
-      : [...avoidList.okGroups, group.id];
-    update({ ...avoidList, okGroups });
+    const part = section.get();
+    const okGroups = checkbox.checked ? part.okGroups.filter((id) => id !== group.id) : [...part.okGroups, group.id];
+    update(section.set({ ...part, okGroups }));
   });
   label.append(checkbox, ` ${group.label}`);
   return label;
 }
 
 function render() {
-  summaryText.textContent = summary();
-  customList.replaceChildren(...avoidList.custom.map(customItem));
-  groupList.replaceChildren(...skincareFlagGroups.map(groupCheckbox));
+  for (const section of sections) {
+    const part = section.get();
+    element(section, "summary").textContent = describeAvoidList(part);
+    element(section, "custom-empty").hidden = part.custom.length > 0;
+    element(section, "custom-list").replaceChildren(...part.custom.map((entry) => customItem(section, entry)));
+    element(section, "group-list").replaceChildren(...section.groups.map((group) => groupCheckbox(section, group)));
+  }
 }
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const { entry, problem } = validateCustom(input.value, avoidList);
-  if (problem) {
-    problemText.textContent = problem;
-    return;
-  }
-  update({ ...avoidList, custom: [...avoidList.custom, entry] });
-  input.value = "";
-  problemText.textContent = `Added ${entry}. Products with it are marked ⛔.`;
-});
-input.addEventListener("input", () => {
-  problemText.textContent = "";
-});
+for (const section of sections) {
+  const input = element(section, "input");
+  const problemText = element(section, "problem");
+  element(section, "form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const part = section.get();
+    const { entry, problem } = validateCustom(input.value, part);
+    if (problem) {
+      problemText.textContent = problem;
+      return;
+    }
+    update(section.set({ ...part, custom: [...part.custom, entry] }));
+    input.value = "";
+    problemText.textContent = `Added ${entry}. Products with it are marked ⛔.`;
+  });
+  input.addEventListener("input", () => {
+    problemText.textContent = "";
+  });
+}
 
 render();

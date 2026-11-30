@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My products · Shade Atelier</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
+  </head>
+  <body>
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
+        <a href="index.html">💄 Makeup</a>
+        <a href="skincare.html">🧴 Skincare</a>
+        <a href="my-preferences.html">🪞 My preferences</a>
+        <a href="analysis.html">✨ Analysis</a>
+        <a href="my-products.html" aria-current="page">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
+    <header>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
+      <h1>🧺 My products</h1>
+      <p class="tagline">
+        The skincare you saved, with when you opened it, your notes, how it worked for you, and what might be
+        irritating your skin. Kept on this device.
+      </p>
+    </header>
+
+    <main>
+      <section id="my-products-section" aria-labelledby="my-products-heading">
+        <h2 id="my-products-heading">My products (<span id="my-products-count">0</span>)</h2>
+        <div id="my-products-empty" class="empty" hidden>
+          <p>You haven't saved any products yet.</p>
+          <p>
+            On the <a href="skincare.html">Skincare tab</a>, scan, search, or read the label of a product you
+            use, then tap ♡ Save to My products to keep it here.
+          </p>
+        </div>
+        <p id="expiry-summary" class="expiry-summary" role="status" hidden></p>
+        <div id="irritation-box" class="irritation-box">
+          <h3>What's irritating my skin?</h3>
+          <p id="irritation-summary"></p>
+          <ul id="irritation-suspects" class="irritation-suspects"></ul>
+          <p class="hint">
+            This finds a pattern, not a cause. A dermatologist can confirm it with a patch test.
+          </p>
+        </div>
+        <p id="my-products-status" class="my-products-status" role="status"></p>
+        <ul id="my-products-list" class="results-list online-lookup-results"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="src/my-products-page.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
+  </body>
+</html>

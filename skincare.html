@@ -5,57 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Skincare Atelier</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
   </head>
   <body>
-    <header>
-      <nav class="app-tabs" aria-label="Makeup or skincare">
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
         <a href="index.html">💄 Makeup</a>
         <a href="skincare.html" aria-current="page">🧴 Skincare</a>
-      </nav>
+        <a href="my-preferences.html">🪞 My preferences</a>
+        <a href="analysis.html">✨ Analysis</a>
+        <a href="my-products.html">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
+    <header>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
       <h1>Skincare Atelier</h1>
       <p class="tagline">Know what's in your skincare, and find what works for your skin.</p>
       <div class="intro">
         <p class="intro-lead"><strong>Scan or search any skincare product</strong> to see:</p>
         <ul class="intro-results">
           <li>Its <strong>ingredients</strong>, with <strong>ingredients to watch</strong> flagged and why</li>
-          <li>Whether it has anything on <strong>your own avoid list</strong>, like an allergy</li>
-          <li>Save it to <strong>My products</strong>, mark how it worked, and find <strong>what's irritating your skin</strong></li>
+          <li>Whether it has anything on <strong>your own avoid list</strong> (set it up from the ☰ menu)</li>
+          <li>Save it to <strong>My products</strong> (in the ☰ menu), mark how it worked, and find <strong>what's irritating your skin</strong></li>
+          <li><strong>Similar real products</strong> that share its key ingredients, like niacinamide or ceramides</li>
           <li><strong>Cheaper dupes</strong> by shared key ingredients (a demo with sample products for now)</li>
         </ul>
       </div>
     </header>
 
     <main>
-      <section aria-labelledby="avoid-heading">
-        <details id="avoid-panel" class="avoid-panel">
-          <summary><h2 id="avoid-heading">My ingredients to avoid</h2> <span id="avoid-summary" class="avoid-summary"></span></summary>
-          <p class="hint">
-            Every product on this page follows this list. Your choices are saved on this device.
-          </p>
-          <form id="avoid-form" class="avoid-form">
-            <label class="brand-field" for="avoid-input">
-              Add an ingredient you avoid, like one you're allergic to
-              <input id="avoid-input" autocomplete="off" maxlength="60" placeholder="e.g. coconut oil" />
-            </label>
-            <button type="submit">Add</button>
-          </form>
-          <p id="avoid-problem" class="avoid-problem" role="status"></p>
-          <ul id="avoid-custom-list" class="avoid-custom-list"></ul>
-          <fieldset class="avoid-groups">
-            <legend>Flag these ingredients to watch (uncheck any you're OK with)</legend>
-            <div id="avoid-group-list"></div>
-          </fieldset>
-        </details>
-      </section>
+      <p class="avoid-note">
+        ⛔ Following your skincare avoid list: <span id="avoid-note-summary">Nothing added yet</span>.
+        <a href="avoid.html">Edit your list</a>
+      </p>
 
       <section aria-labelledby="online-lookup-heading">
         <h2 id="online-lookup-heading">Check a product</h2>
         <p class="hint">
           Scan its barcode or search by name to see its ingredients. Products come from Open Beauty Facts,
-          a free database of real products.
+          a free database of real products. Not there? Read the ingredients straight off its label.
         </p>
         <div class="barcode-scan">
-          <button id="barcode-scan-button" type="button">📷 Scan barcode</button>
+          <div class="barcode-buttons">
+            <button id="barcode-scan-button" type="button">📷 Scan barcode</button>
+            <label class="secondary-upload">
+              <input id="barcode-photo-input" type="file" accept="image/*" />
+              🖼️ Use a photo of the barcode
+            </label>
+          </div>
+          <div id="label-reader-slot" class="label-reader-slot"></div>
           <div id="barcode-camera" class="barcode-camera" hidden>
             <div class="barcode-viewfinder">
               <video id="barcode-video" muted playsinline aria-label="Camera view for scanning a barcode"></video>
@@ -88,27 +103,17 @@
           anyone can edit, so a product's ingredients may be missing or out of date. Each flag links to its
           source: 🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not medical advice; always check the label.
         </p>
+        <p id="label-tip" class="hint label-tip">
+          💡 <strong>For the most reliable flags, use 📄 Read the ingredients label.</strong> It checks the list on
+          your own product, while a database's list may be out of date or from an older formula.
+        </p>
         <p id="online-lookup-status" class="hint" role="status"></p>
         <ul id="online-lookup-results" class="results-list online-lookup-results"></ul>
-      </section>
-
-      <section id="my-products-section" aria-labelledby="my-products-heading" hidden>
-        <h2 id="my-products-heading">My products (<span id="my-products-count">0</span>)</h2>
-        <p class="hint">
-          Products you saved from a scan or search, checked against your ingredients to avoid. Saved on this
-          device.
-        </p>
-        <p id="expiry-summary" class="expiry-summary" role="status" hidden></p>
-        <div class="irritation-box">
-          <h3>What's irritating my skin?</h3>
-          <p id="irritation-summary"></p>
-          <ul id="irritation-suspects" class="irritation-suspects"></ul>
-          <p class="hint">
-            This finds a pattern, not a cause. A dermatologist can confirm it with a patch test.
-          </p>
+        <div id="similar-area" class="similar-area" hidden>
+          <h3 id="similar-heading" tabindex="-1"></h3>
+          <p id="similar-status" class="hint" role="status"></p>
+          <ul id="similar-results" class="results-list online-lookup-results"></ul>
         </div>
-        <p id="my-products-status" class="my-products-status" role="status"></p>
-        <ul id="my-products-list" class="results-list online-lookup-results"></ul>
       </section>
 
       <section aria-labelledby="skincare-demo-heading">
@@ -130,6 +135,11 @@
           <input id="skincare-gentle-only" type="checkbox" />
           Only show dupes with no ingredients to watch or that you avoid
         </label>
+        <label class="price-preference skincare-price">
+          Under $
+          <input id="skincare-max-price" type="number" min="1" step="1" inputmode="numeric" placeholder="any" />
+        </label>
+        <p class="hint">Dupes under your price move to the top. Your choice is saved on this device.</p>
         <p class="hint">
           Ingredients to watch are ones people with sensitive skin often avoid. They're allowed in
           skincare and fine for many people; the reason for each is shown so you can decide.
@@ -139,14 +149,14 @@
           🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not medical advice; always check the label.
         </p>
         <div id="skincare-selected" class="skincare-selected" hidden></div>
+        <p id="skincare-price-summary" class="preferences-summary" role="status" hidden></p>
         <p id="skincare-dupes-empty" class="empty">Your dupes will show up here after you pick a product.</p>
         <ul id="skincare-dupes" class="results-list"></ul>
       </section>
     </main>
 
-    <script type="module" src="src/avoid-list-page.js"></script>
-    <script type="module" src="src/my-products-page.js"></script>
     <script type="module" src="src/skincare-page.js"></script>
     <script type="module" src="src/online-lookup-page.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
   </body>
 </html>

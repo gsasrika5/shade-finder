@@ -2,6 +2,7 @@
 // Facts, a free, open database of cosmetics that anyone can add to.
 const SEARCH_URL = "https://world.openbeautyfacts.org/cgi/search.pl";
 const PRODUCT_URL = "https://world.openbeautyfacts.org/api/v2/product";
+const INGREDIENT_SEARCH_URL = "https://world.openbeautyfacts.org/api/v2/search";
 const PRODUCT_FIELDS = "code,product_name,brands,ingredients_text,image_front_small_url";
 const MAX_RESULTS = 5;
 
@@ -66,7 +67,7 @@ function nameWithoutBrand(product) {
   return name;
 }
 
-function isSameProduct(first, second) {
+export function isSameProduct(first, second) {
   const secondBrands = brandsOf(second);
   return (
     nameWithoutBrand(first) === nameWithoutBrand(second) &&
@@ -127,6 +128,19 @@ function toProduct(product) {
   };
 }
 
+// Products that contain every one of these ingredients, as Open Beauty Facts
+// names them ("en:niacinamide"), each with an ingredient list and duplicates
+// removed. Looks at up to 100. Throws if the database can't be reached.
+export async function searchByIngredientTags(tags) {
+  const params = new URLSearchParams({ ingredients_tags: tags.join(","), fields: PRODUCT_FIELDS, page_size: "100" });
+  const response = await fetch(`${INGREDIENT_SEARCH_URL}?${params}`);
+  if (!response.ok) {
+    throw new Error(`Open Beauty Facts answered ${response.status}`);
+  }
+  const data = await response.json();
+  return uniqueProducts((data.products ?? []).filter(hasIngredients).map(toProduct));
+}
+
 // Product barcodes (UPC and EAN) are 8 to 14 digits. Spaces and dashes people
 // type between groups of digits are ignored. Returns the digits, or null if it
 // can't be a barcode.
@@ -137,8 +151,8 @@ export function cleanBarcode(text) {
 
 // Looks up the one product with this barcode. Returns { status: "found",
 // product }, { status: "not-found" } when the database doesn't have it, or
-// { status: "no-ingredients", name } when it does but without an ingredient
-// list. Throws if the database can't be reached.
+// { status: "no-ingredients", name, brand } when it does but without an
+// ingredient list. Throws if the database can't be reached.
 export async function lookUpBarcode(barcode) {
   const params = new URLSearchParams({ fields: PRODUCT_FIELDS });
   const response = await fetch(`${PRODUCT_URL}/${encodeURIComponent(barcode)}.json?${params}`);
@@ -153,7 +167,7 @@ export async function lookUpBarcode(barcode) {
     return { status: "not-found" };
   }
   if (!hasIngredients(data.product)) {
-    return { status: "no-ingredients", name: data.product.product_name || "This product" };
+    return { status: "no-ingredients", name: data.product.product_name || "This product", brand: data.product.brands || "" };
   }
   return { status: "found", product: { ...toProduct(data.product), barcode } };
 }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analysis · Shade Atelier</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
+  </head>
+  <body>
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
+        <a href="index.html">💄 Makeup</a>
+        <a href="skincare.html">🧴 Skincare</a>
+        <a href="my-preferences.html">🪞 My preferences</a>
+        <a href="analysis.html" aria-current="page">✨ Analysis</a>
+        <a href="my-products.html">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
+    <header>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
+      <h1>✨ Analysis</h1>
+      <p class="tagline">What your saved skincare and shades have in common, and what switching could save you.</p>
+    </header>
+
+    <main>
+      <section class="analysis-section" aria-labelledby="skincare-analysis-heading">
+        <h2 id="skincare-analysis-heading">🧴 Your skincare</h2>
+        <p id="skincare-analysis-empty" class="empty" hidden>
+          Nothing to analyze yet. Save products from the <a href="skincare.html">Skincare tab</a> to
+          <a href="my-products.html">My products</a>.
+        </p>
+        <div id="skincare-analysis" hidden>
+          <p id="skincare-analysis-summary" class="analysis-summary"></p>
+          <h3>Kinds of flags in your products</h3>
+          <ul id="skincare-flag-kinds" class="analysis-bars"></ul>
+          <h3>Ingredients your products share</h3>
+          <ul id="skincare-common" class="analysis-bars"></ul>
+          <p class="hint">
+            Want to know which one might be bothering your skin? Mark products 😣 or 😊 on
+            <a href="my-products.html">My products</a> and see "What's irritating my skin?".
+          </p>
+        </div>
+      </section>
+
+      <section class="analysis-section" aria-labelledby="shade-analysis-heading">
+        <h2 id="shade-analysis-heading">💄 Your shades</h2>
+        <p id="shade-analysis-empty" class="empty" hidden>
+          Nothing to analyze yet. On the <a href="index.html">Makeup tab</a>, tap ♡ Save on matches you like.
+        </p>
+        <div id="shade-analysis" hidden>
+          <p id="shade-analysis-summary" class="analysis-summary"></p>
+          <div id="shade-palette" class="shade-palette" role="img"></div>
+          <h3>Your colors</h3>
+          <ul id="shade-families" class="analysis-bars"></ul>
+          <h3>Brands you save most</h3>
+          <ul id="shade-brands" class="analysis-bars"></ul>
+        </div>
+      </section>
+
+      <section class="analysis-section" aria-labelledby="savings-analysis-heading">
+        <h2 id="savings-analysis-heading">💰 Your savings</h2>
+        <p id="savings-analysis" class="analysis-summary"></p>
+        <p class="hint">
+          Savings compare a saved shade's price with what you typed in "What did you pay for it?" on the
+          Makeup tab before saving it. Prices are from 2018 data, so check today's price.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="src/analysis-page.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
+  </body>
+</html>

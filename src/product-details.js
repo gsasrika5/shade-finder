@@ -1,5 +1,5 @@
-// Shared pieces of a product's details: its animal testing status and its
-// ingredient list with dyes to watch called out.
+// Shared pieces of a product's details: its price, photo, tags, animal
+// testing status, and its ingredient list with dyes to watch called out.
 import { dyeFlag, flagLevels } from "./ingredient-flags.js";
 
 const LEVEL_ORDER = ["restricted", "irritant", "debated"];
@@ -134,4 +134,63 @@ export function ingredientCheck({ avoided, watched, okWith = [] }) {
     check.append(note);
   }
   return check;
+}
+
+// The red "⛔ Contains 1 ingredient you avoid: Carmine" line for a makeup card,
+// shown on the card itself so it's seen without opening the ingredients. Null
+// when the product has nothing on the user's list.
+export function avoidBanner(avoided) {
+  if (avoided.length === 0) {
+    return null;
+  }
+  const banner = document.createElement("p");
+  banner.className = "avoided-banner makeup-avoided";
+  banner.textContent = `⛔ Contains ${avoided.length} ${avoided.length === 1 ? "ingredient" : "ingredients"} you avoid: ${avoided.join(", ")}`;
+  return banner;
+}
+
+const CURRENCY_SIGNS = { USD: "$", GBP: "£", CAD: "CA$" };
+
+// "$9", "$11.99", "£27.50", or "Price not listed". Real makeup prices come
+// from brand websites up to 2018, in the brand's own currency.
+export function priceText(product) {
+  if (product.price === null || product.price === undefined) {
+    return "Price not listed";
+  }
+  const sign = CURRENCY_SIGNS[product.currency ?? "USD"] ?? "$";
+  const amount = Number.isInteger(product.price) ? String(product.price) : product.price.toFixed(2);
+  return `${sign}${amount}`;
+}
+
+// The price in US dollars, for savings, or null when it isn't in dollars.
+export function priceInDollars(product) {
+  return product.price !== null && (product.currency ?? "USD") === "USD" ? product.price : null;
+}
+
+// The product's photo from the database, or null when it has none. A photo
+// that fails to load (an old link) is removed instead of showing as broken.
+export function productPhoto(product) {
+  if (!product.imageUrl) {
+    return null;
+  }
+  const photo = document.createElement("img");
+  photo.className = "product-photo";
+  photo.src = product.imageUrl;
+  photo.alt = `${product.brand} ${product.productName ?? product.name}`;
+  photo.loading = "lazy";
+  photo.addEventListener("error", () => photo.remove());
+  return photo;
+}
+
+// "🏷️ Listed as cruelty-free and vegan" when the database tags the product,
+// or null. Most products aren't tagged either way.
+export function productTags(product) {
+  const tags = [product.crueltyFree && "cruelty-free", product.vegan && "vegan"].filter(Boolean);
+  if (tags.length === 0) {
+    return null;
+  }
+  const line = document.createElement("p");
+  line.className = "product-tags";
+  line.textContent = `🏷️ Listed as ${tags.join(" and ")} (2018 data)`;
+  return line;
 }

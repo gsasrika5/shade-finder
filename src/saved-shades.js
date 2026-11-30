@@ -1,9 +1,12 @@
 // The shades the user saved, kept in this browser so the list is still there
-// next visit. Each one is { id, yourColor, match }: the product, plus the
-// color the user tapped and how close the match was, so the list can show
-// the two side by side.
+// next visit. Each one is { id, yourColor, match, paidPrice }: the product,
+// plus the color the user tapped and how close the match was, so the list can
+// show the two side by side, and what they paid for their own product (if
+// they typed it), for the Analysis tab's savings.
 
 const SAVED_SHADES_STORAGE = "shadeFinder.savedShades";
+// Anything higher is almost certainly a typo, so it isn't used for savings.
+const MAX_PAID_PRICE = 1000;
 
 export function isSaved(savedShades, productId) {
   return savedShades.some((shade) => shade.id === productId);
@@ -11,10 +14,10 @@ export function isSaved(savedShades, productId) {
 
 // Adds the shade if it isn't saved yet, or removes it if it is. Returns a new
 // list so the caller decides when to store it.
-export function toggleSavedShade(savedShades, productId, { yourColor, match } = {}) {
+export function toggleSavedShade(savedShades, productId, { yourColor, match, paidPrice } = {}) {
   return isSaved(savedShades, productId)
     ? savedShades.filter((shade) => shade.id !== productId)
-    : [...savedShades, cleanSavedShade({ id: productId, yourColor, match })];
+    : [...savedShades, cleanSavedShade({ id: productId, yourColor, match, paidPrice })];
 }
 
 // Keeps only values that are safe to show: the color goes into a style, so it
@@ -27,6 +30,9 @@ function cleanSavedShade(saved) {
   }
   if (Number.isFinite(saved.match) && saved.match >= 0 && saved.match <= 100) {
     shade.match = Math.round(saved.match);
+  }
+  if (Number.isFinite(saved.paidPrice) && saved.paidPrice > 0 && saved.paidPrice <= MAX_PAID_PRICE) {
+    shade.paidPrice = Math.round(saved.paidPrice * 100) / 100;
   }
   return shade;
 }

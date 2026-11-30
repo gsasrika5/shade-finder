@@ -21,17 +21,29 @@ function isGentle(product, avoidList) {
 // Cheaper products of the same type that share at least one key ingredient,
 // most shared ingredients first, then cheapest. Each dupe lists what it shares.
 // With gentleOnly, dupes with any ingredient to watch or on the user's avoid
-// list are left out.
-export function findSkincareDupes(product, allProducts, { gentleOnly = false, avoidList = emptyAvoidList } = {}) {
+// list are left out. With maxPrice, dupes at or under it come first (and say
+// so with underMaxPrice), before the limit of five cuts any off.
+export function findSkincareDupes(
+  product,
+  allProducts,
+  { gentleOnly = false, avoidList = emptyAvoidList, maxPrice = null } = {},
+) {
+  const fits = (other) => maxPrice !== null && other.price <= maxPrice;
   return allProducts
     .filter((other) => other.id !== product.id && other.type === product.type && other.price < product.price)
     .filter((other) => !gentleOnly || isGentle(other, avoidList))
     .map((other) => ({
       ...other,
+      underMaxPrice: fits(other),
       sharedIngredients: product.keyIngredients.filter((ingredient) => other.keyIngredients.includes(ingredient)),
     }))
     .filter((other) => other.sharedIngredients.length > 0)
-    .sort((a, b) => b.sharedIngredients.length - a.sharedIngredients.length || a.price - b.price)
+    .sort(
+      (a, b) =>
+        Number(b.underMaxPrice) - Number(a.underMaxPrice) ||
+        b.sharedIngredients.length - a.sharedIngredients.length ||
+        a.price - b.price,
+    )
     .slice(0, MAX_DUPES);
 }
 

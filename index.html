@@ -5,28 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Shade Atelier</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
   </head>
   <body>
-    <header>
-      <nav class="app-tabs" aria-label="Makeup or skincare">
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
         <a href="index.html" aria-current="page">💄 Makeup</a>
         <a href="skincare.html">🧴 Skincare</a>
-      </nav>
+        <a href="my-preferences.html">🪞 My preferences</a>
+        <a href="analysis.html">✨ Analysis</a>
+        <a href="my-products.html">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
+    <header>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
       <h1>Shade Atelier</h1>
       <p class="tagline">Find affordable alternatives to makeup you already own or love.</p>
       <div class="intro">
         <p class="intro-lead">
           <strong>Upload a photo of a makeup product</strong>, like a lipstick, foundation, or blush.
-          Shade Atelier tells you (using made-up sample products for now):
+          Shade Atelier tells you:
         </p>
         <ul class="intro-results">
           <li>What <strong>product</strong> it might be</li>
-          <li>The <strong>closest shades</strong> from other brands, with prices and how close each match is</li>
+          <li>The <strong>closest shades</strong> from real brands like NYX, Maybelline, Clinique, and Fenty Beauty, with photos, prices, and how close each match is</li>
           <li>How much you'd <strong>save</strong> compared with what you paid</li>
-          <li>Each product's <strong>ingredients</strong>, with dyes to watch flagged</li>
-          <li>Whether each brand is <strong>cruelty-free</strong></li>
-          <li>Which matches fit <strong>what matters to you</strong>, like vegan or under a price</li>
-          <li>Which foundations suit your <strong>undertone</strong> (warm, neutral, or cool)</li>
+          <li>Each match's <strong>ingredients</strong> when a free database has them, flagged and checked against your avoid list</li>
+          <li>Links to check whether a brand is <strong>cruelty-free</strong></li>
+          <li>Which matches fit <strong>what matters to you</strong>, like under a price</li>
           <li>A saved list of your <strong>favorite shades</strong>, kept on your device</li>
         </ul>
         <details class="how-it-works">
@@ -45,9 +68,6 @@
 
     <main>
 
-      <a id="saved-link" class="saved-link" href="saved.html" hidden>
-        ♥ My saved shades (<span id="saved-count">0</span>) →
-      </a>
 
       <section class="upload" aria-labelledby="upload-heading">
         <h2 id="upload-heading">1. Add a photo</h2>
@@ -60,11 +80,35 @@
           Choose or take a photo
         </label>
         <ul class="photo-tips">
-          <li>Use good light, like near a window.</li>
+          <li>Use good light, like near a window (colors may look truer on a plain white or gray background, like a sheet of paper).</li>
           <li>Get close so the product fills most of the photo.</li>
           <li>Keep the product in focus.</li>
         </ul>
         <p id="upload-error" class="error" role="alert" hidden></p>
+        <div class="makeup-barcode">
+          <p class="lookup-or">or scan its barcode to find the exact product</p>
+          <button id="makeup-scan-button" class="secondary" type="button">📷 Scan barcode</button>
+          <div id="makeup-barcode-camera" class="barcode-camera" hidden>
+            <div class="barcode-viewfinder">
+              <video id="makeup-barcode-video" muted playsinline aria-label="Camera view for scanning a barcode"></video>
+              <div class="barcode-frame" aria-hidden="true"></div>
+            </div>
+            <p class="hint">Hold the barcode inside the box. It scans by itself.</p>
+            <button id="makeup-barcode-cancel" type="button" class="secondary">Cancel</button>
+          </div>
+          <details id="makeup-barcode-typed" class="barcode-typed">
+            <summary>Type the barcode number instead</summary>
+            <form id="makeup-barcode-form" class="online-lookup-form">
+              <label class="brand-field" for="makeup-barcode-input">
+                Barcode number (the digits under the lines)
+                <input id="makeup-barcode-input" inputmode="numeric" autocomplete="off" placeholder="800897129781" />
+              </label>
+              <button type="submit">Look up barcode</button>
+            </form>
+          </details>
+          <p id="makeup-barcode-status" class="hint" role="status"></p>
+          <div id="makeup-barcode-result" class="makeup-barcode-result"></div>
+        </div>
 
         <div id="photo-area" hidden>
           <p id="photo-warning" class="photo-warning" role="status" hidden></p>
@@ -157,41 +201,35 @@
             </label>
           </div>
         </div>
-        <p id="makeup-demo-note" class="demo-note">
-          These matches come from <strong>made-up sample products</strong>, so their brands and prices aren't
-          real yet. The color matching is real.
+        <p id="makeup-data-note" class="demo-note">
+          These are <strong>real products</strong> from free databases collected up to 2018 (the Makeup API and
+          The Pudding), so some may be discontinued and prices may have changed. Colors are the brands' own
+          website swatches.
+        </p>
+        <p class="avoid-note">
+          ⛔ Following your makeup avoid list: <span id="avoid-note-summary">Nothing added yet</span>.
+          <a href="avoid.html">Edit your list</a>
         </p>
         <p id="filter-note" class="hint">Pick a product type to narrow the matches.</p>
         <fieldset id="preferences" class="preferences">
           <legend>What matters to you?</legend>
-          <label><input id="pref-cruelty-free" type="checkbox" /> Cruelty-free</label>
-          <label><input id="pref-no-dyes" type="checkbox" /> No dyes to watch</label>
-          <label><input id="pref-vegan" type="checkbox" /> Vegan (no beeswax, carmine, or other animal ingredients)</label>
           <label class="price-preference">
             Under $
             <input id="pref-max-price" type="number" min="1" step="1" inputmode="numeric" placeholder="any" />
           </label>
-          <label class="undertone-preference">
-            My undertone (for foundation)
-            <select id="pref-undertone">
-              <option value="">Not sure</option>
-              <option value="warm">Warm</option>
-              <option value="neutral">Neutral</option>
-              <option value="cool">Cool</option>
-            </select>
-          </label>
-          <p class="hint">
-            Not sure? Look at the veins on your wrist in daylight: mostly green means warm, blue or
-            purple means cool, and a mix means neutral.
-          </p>
-          <p class="hint">Matches that fit everything you check move to the top. Your choices are saved on this device.</p>
+          <p class="hint">Matches under your price move to the top. Your choice is saved on this device.</p>
         </fieldset>
         <p id="preferences-summary" class="preferences-summary" role="status" hidden></p>
+        <p id="hidden-status" class="hidden-status" role="status"></p>
+        <details id="hidden-products" class="hidden-products" hidden>
+          <summary id="hidden-summary"></summary>
+          <ul id="hidden-list" class="hidden-list"></ul>
+        </details>
         <p id="results-empty" class="empty">
           Your matches will show up here after you add a photo and tap a shade.
         </p>
         <p id="makeup-flags-note" class="hint flags-note">
-          ⓘ Each dye's reason links to its source (the FDA), checked November 2026. 🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not
+          ⓘ Each flag's reason links to its source (the FDA, EU rules, or research), checked November 2026. 🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not
           medical advice; always check the label.
         </p>
         <ul id="results-list" class="results-list"></ul>
@@ -199,5 +237,6 @@
     </main>
 
     <script type="module" src="src/app.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
   </body>
 </html>

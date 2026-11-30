@@ -1,9 +1,12 @@
 // The "My saved shades" page: every shade the user saved on the main page,
 // with the same details as a match, and a way to remove each one.
 import { colorName, hexToRgb } from "./color.js";
-import { animalTestingBadge, ingredientList } from "./product-details.js";
+import { loadAvoidList, makeupPart } from "./avoid-list.js";
+import { ingredientsCheck } from "./makeup-ingredients.js";
+import { priceText, productPhoto, productTags } from "./product-details.js";
 import { products } from "./products.js";
 import { loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
+import { showSavedCount } from "./side-menu.js";
 import { splitSwatch } from "./swatch.js";
 
 const savedList = document.getElementById("saved-list");
@@ -11,10 +14,12 @@ const savedEmpty = document.getElementById("saved-empty");
 const flagsNote = document.getElementById("saved-flags-note");
 
 let savedShades = loadSavedShades();
+const avoidList = makeupPart(loadAvoidList());
 
 function removeShade(productId) {
   savedShades = toggleSavedShade(savedShades, productId);
   storeSavedShades(savedShades);
+  showSavedCount(savedShades.length);
   renderSavedShades();
 }
 
@@ -43,22 +48,25 @@ function savedCard(shade, product) {
       <p class="product-name"></p>
       <p class="product-meta"><span class="product-price"></span></p>
       <p class="saved-note"></p>
-      <details class="product-ingredients">
-        <summary>Ingredients</summary>
-        <p class="ingredients-note">Sample data until real products are added.</p>
-      </details>
       <button type="button" class="secondary saved-remove">Remove</button>
     </div>`;
   item.prepend(shadeSwatch(shade, product));
   item.querySelector(".product-brand").textContent = product.brand;
   item.querySelector(".product-name").textContent = product.name;
-  item.querySelector(".product-price").textContent = `$${product.price}`;
+  item.querySelector(".product-price").textContent = priceText(product);
   if (shade.yourColor && shade.match !== undefined) {
     item.querySelector(".saved-note").textContent =
       `${shade.match}% match to your ${colorName(hexToRgb(shade.yourColor))}`;
   }
-  item.querySelector(".product-meta").after(animalTestingBadge(product.animalTesting));
-  item.querySelector(".product-ingredients summary").after(ingredientList(product.ingredients));
+  const tags = productTags(product);
+  if (tags) {
+    item.querySelector(".product-meta").after(tags);
+  }
+  const photo = productPhoto(product);
+  if (photo) {
+    item.querySelector(".product-info").prepend(photo);
+  }
+  item.querySelector(".saved-remove").before(ingredientsCheck(product, avoidList));
   const removeButton = item.querySelector(".saved-remove");
   removeButton.setAttribute("aria-label", `Remove ${product.name} from saved shades`);
   removeButton.addEventListener("click", () => removeShade(product.id));
@@ -66,7 +74,8 @@ function savedCard(shade, product) {
 }
 
 function renderSavedShades() {
-  // Skips shades that no longer match a product, such as after the sample data changes.
+  // Skips shades that no longer match a product, such as ones saved from the
+  // made-up sample products the app used before real ones.
   const savedEntries = savedShades
     .map((shade) => ({ shade, product: products.find((product) => product.id === shade.id) }))
     .filter(({ product }) => product);

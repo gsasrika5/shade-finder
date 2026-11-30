@@ -1,6 +1,7 @@
 // Shows what the AI found in the photo: the product, its ingredients, and
 // similar products from other brands.
-import { animalTestingBadge, ingredientList } from "./product-details.js";
+import { avoidedIngredients, loadAvoidList, makeupPart, makeupWarning } from "./avoid-list.js";
+import { animalTestingBadge, avoidBanner, ingredientList } from "./product-details.js";
 
 const FALLBACK_SWATCH = "#d9cfcc";
 
@@ -71,8 +72,13 @@ export function renderIdentification(container, result) {
   if (result.ingredients.length === 0) {
     container.append(textElement("p", "empty", "We couldn't find this product's ingredients."));
   } else {
+    const avoidList = makeupPart(loadAvoidList());
+    const banner = avoidBanner(avoidedIngredients(result.ingredients, avoidList));
+    if (banner) {
+      container.append(banner);
+    }
     container.append(
-      ingredientList(result.ingredients),
+      ingredientList(result.ingredients, { warningFor: makeupWarning(avoidList), watchedName: "ingredient" }),
       textElement("p", "ingredients-note", "Listed by AI. Check the packaging if you have allergies."),
     );
   }

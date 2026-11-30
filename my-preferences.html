@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My preferences · Shade Atelier</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
+  </head>
+  <body>
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
+        <a href="index.html">💄 Makeup</a>
+        <a href="skincare.html">🧴 Skincare</a>
+        <a href="my-preferences.html" aria-current="page">🪞 My preferences</a>
+        <a href="analysis.html">✨ Analysis</a>
+        <a href="my-products.html">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
+    <header>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
+      <h1>🪞 My preferences</h1>
+      <p class="tagline">Set what matters to you once, and the Makeup and Skincare tabs follow it. Saved on this device.</p>
+    </header>
+
+    <main>
+      <section class="preference-section" aria-labelledby="about-you-heading">
+        <h2 id="about-you-heading">👤 About you</h2>
+        <label class="preference-field" for="profile-name">
+          Your name (shown in the ☰ menu)
+          <input id="profile-name" maxlength="30" autocomplete="given-name" placeholder="e.g. Sasrika" />
+        </label>
+      </section>
+
+      <section class="preference-section" aria-labelledby="makeup-preferences-heading">
+        <h2 id="makeup-preferences-heading">💄 Makeup</h2>
+        <label class="preference-field price-preference" for="makeup-max-price">
+          Price limit: under $
+          <input id="makeup-max-price" type="number" min="1" step="1" inputmode="numeric" placeholder="any" />
+        </label>
+        <p class="hint">Matches under this price move to the top.</p>
+        <label class="preference-field" for="makeup-sort">
+          Sort matches by
+          <select id="makeup-sort">
+            <option value="closest">Closest match</option>
+            <option value="price">Lowest price</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="preference-section" aria-labelledby="skincare-preferences-heading">
+        <h2 id="skincare-preferences-heading">🧴 Skincare</h2>
+        <label class="preference-field price-preference" for="skincare-max-price-preference">
+          Price limit for dupes: under $
+          <input id="skincare-max-price-preference" type="number" min="1" step="1" inputmode="numeric" placeholder="any" />
+        </label>
+        <label class="gentle-only">
+          <input id="skincare-gentle-preference" type="checkbox" />
+          Only show dupes with no ingredients to watch or that you avoid
+        </label>
+      </section>
+
+      <section class="preference-section" aria-labelledby="avoid-preferences-heading">
+        <h2 id="avoid-preferences-heading">⛔ Ingredients to avoid</h2>
+        <p>Makeup: <span id="makeup-avoid-preference"></span></p>
+        <p>Skincare: <span id="skincare-avoid-preference"></span></p>
+        <p><a href="avoid.html">Edit your lists</a></p>
+      </section>
+
+      <section class="preference-section" aria-labelledby="hidden-preferences-heading">
+        <h2 id="hidden-preferences-heading">🚫 Hidden products</h2>
+        <p id="hidden-preferences-empty" class="hint">
+          None. On the Makeup tab, tap ⋯ on a match to hide one you don't want to see.
+        </p>
+        <ul id="hidden-preferences-list" class="hidden-list"></ul>
+      </section>
+
+      <section class="preference-section" aria-labelledby="data-preferences-heading">
+        <h2 id="data-preferences-heading">🗑️ Your data</h2>
+        <p class="hint">
+          Everything you save (shades, products, notes, lists, and these preferences) stays on this device.
+          Clearing it can't be undone.
+        </p>
+        <button id="clear-everything" class="secondary danger-button" type="button">Clear everything on this device</button>
+        <p id="preferences-status" class="hint" role="status"></p>
+      </section>
+    </main>
+
+    <script type="module" src="src/my-preferences-page.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
+  </body>
+</html>

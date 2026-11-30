@@ -29,8 +29,9 @@ main {
   padding: 0 16px;
 }
 
+/* Room at the top for the pinned ☰ menu button. */
 header {
-  padding-top: 32px;
+  padding-top: 64px;
 }
 
 h1 {
@@ -196,9 +197,101 @@ select {
 }
 
 .product-card {
+  position: relative;
   border: 1px solid var(--border);
   border-radius: 10px;
+}
+
+/* The swatch or photo at the top gets the card's rounded corners; the card
+   itself doesn't clip, so the ⋯ menu can open past its edge. */
+.product-card > .product-image {
+  border-radius: 9px 9px 0 0;
   overflow: hidden;
+}
+
+/* The ⋯ button in a match card's top corner, over the swatch. */
+.card-menu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.card-menu summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.card-menu-choices {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  width: 200px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.card-menu-choice {
+  min-height: 40px;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.hidden-status:empty {
+  display: none;
+}
+
+.hidden-status {
+  margin: 8px 0;
+}
+
+.hidden-undo {
+  margin-left: 6px;
+}
+
+.hidden-products {
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+
+.hidden-products summary {
+  cursor: pointer;
+  color: var(--muted);
+  min-height: 32px;
+}
+
+.hidden-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.hidden-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .product-image {
@@ -207,6 +300,33 @@ select {
 
 .product-info {
   padding: 8px 10px 10px;
+}
+
+/* The product's own photo from the database, above its brand. */
+.product-photo {
+  display: block;
+  width: 100%;
+  height: 80px;
+  object-fit: contain;
+  margin-bottom: 6px;
+  background: #fff;
+  border-radius: 6px;
+}
+
+.product-tags {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.makeup-ingredients {
+  margin-top: 8px;
+}
+
+.check-ingredients {
+  width: 100%;
+  min-height: 40px;
+  font-size: 0.85rem;
 }
 
 .product-info p {
@@ -471,31 +591,6 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-.undertone-preference {
-  flex-wrap: wrap;
-}
-
-.undertone-preference select {
-  font: inherit;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-}
-
-.undertone-label {
-  font-size: 0.85rem;
-  margin: 4px 0 0;
-}
-
-.undertone-match {
-  color: #1a7f37;
-  font-weight: 600;
-}
-
-.undertone-mismatch {
-  color: var(--muted);
-}
-
 .preferences .hint {
   margin: 6px 0 0;
   font-size: 0.85rem;
@@ -554,29 +649,6 @@ button.secondary {
 .saved-note {
   font-size: 0.85rem;
   color: var(--muted);
-}
-
-.saved-link {
-  display: block;
-  margin: 20px 0;
-  padding: 14px 20px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.saved-link[hidden] {
-  display: none;
-}
-
-.back-link {
-  display: inline-block;
-  margin-bottom: 8px;
-  color: var(--accent);
-  font-weight: 600;
 }
 
 .saved-remove {
@@ -681,29 +753,6 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-.app-tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 16px;
-  padding: 4px;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
-  width: fit-content;
-}
-
-.app-tabs a {
-  padding: 8px 16px;
-  border-radius: 999px;
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.app-tabs a[aria-current="page"] {
-  background: var(--accent);
-  color: white;
-}
-
 .skincare-search-results {
   list-style: none;
   margin: 0;
@@ -769,6 +818,14 @@ button.secondary {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-weight: 600;
+}
+
+.skincare-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
   font-weight: 600;
 }
 
@@ -862,21 +919,10 @@ button.secondary {
   font-size: 0.85rem;
 }
 
-/* My ingredients to avoid: a fold-out panel at the top of the Skincare tab. */
-.avoid-panel summary {
-  cursor: pointer;
-}
-
-.avoid-panel summary h2 {
-  display: inline;
-  font-size: inherit;
-  margin: 0;
-}
-
+/* My ingredients to avoid page. */
 .avoid-summary {
   color: var(--muted);
-  font-size: 0.9rem;
-  margin-left: 6px;
+  margin: 8px 0 0;
 }
 
 .avoid-form {
@@ -1240,4 +1286,371 @@ details.ai-key {
 .guess-feedback .hint {
   flex-basis: 100%;
   margin: 0;
+}
+
+/* Skincare: Scan barcode and "Use a photo of the barcode" side by side. */
+.barcode-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.secondary-upload {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-upload input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.online-card-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.similar-area {
+  /* Room for the pinned ☰ button when the page scrolls here. */
+  scroll-margin-top: 72px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.similar-area h3 {
+  margin: 0 0 6px;
+}
+
+.similar-shared {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1a7f37;
+}
+
+.label-reader-slot {
+  margin-top: 10px;
+}
+
+.label-editor {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.label-editor label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.label-editor textarea,
+.label-editor input {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.label-editor button {
+  justify-self: start;
+}
+
+.makeup-ingredients .label-reader {
+  margin-top: 6px;
+}
+
+.makeup-ingredients .label-photo-button {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.secondary-upload:focus-within {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* The side menu: hidden on every screen size until the ☰ button slides it in
+   from the left. */
+.side-menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: 240px;
+  box-sizing: border-box;
+  padding: 24px 16px;
+  background: #fff8fa;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+}
+
+.side-menu.open {
+  transform: translateX(0);
+  box-shadow: 4px 0 24px rgba(43, 29, 31, 0.2);
+}
+
+/* A round person icon beside the app's name, so the menu feels like your own space. */
+.side-menu-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.side-menu-avatar {
+  display: grid;
+  place-items: end center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fbd3de, #e4d5f5);
+  border: 2px solid var(--accent);
+}
+
+.side-menu-avatar svg {
+  width: 34px;
+  height: 34px;
+  fill: var(--accent);
+}
+
+.side-menu-greeting {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* The Analysis page: a summary line, then lines with bars for each count. */
+.analysis-section {
+  display: grid;
+  gap: 10px;
+}
+
+.analysis-section h2,
+.analysis-section h3,
+.analysis-section p {
+  margin: 0;
+}
+
+.analysis-section h3 {
+  font-size: 1rem;
+  margin-top: 12px;
+}
+
+.analysis-summary {
+  font-weight: 600;
+}
+
+.analysis-section .hint {
+  margin-top: 8px;
+}
+
+.analysis-bars {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.analysis-bars li {
+  display: grid;
+  gap: 3px;
+}
+
+.analysis-bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), #e4a3b8);
+}
+
+.analysis-none {
+  color: var(--muted);
+}
+
+.shade-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.palette-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* The My preferences page: one card per kind of preference. */
+.preference-section {
+  display: grid;
+  gap: 10px;
+}
+
+.preference-section h2,
+.preference-section p {
+  margin: 0;
+}
+
+.preference-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.preference-field input:not([type="number"]),
+.preference-field select {
+  margin-left: 0;
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  max-width: 320px;
+}
+
+.danger-button {
+  justify-self: start;
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.side-menu-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.side-menu-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-menu-links a {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.side-menu-links a:hover {
+  background: rgba(178, 58, 91, 0.08);
+}
+
+.side-menu-links a[aria-current="page"] {
+  background: var(--accent);
+  color: white;
+}
+
+.menu-close {
+  margin-top: auto;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(43, 29, 31, 0.35);
+}
+
+.menu-backdrop[hidden] {
+  display: none;
+}
+
+/* Pinned in the screen's top-left corner, so it's always one tap away, even
+   halfway down a long page. The header leaves room for it at the top. */
+.menu-toggle {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  padding: 4px 12px;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  background: #fff8fa;
+  box-shadow: 0 2px 8px rgba(43, 29, 31, 0.15);
+}
+
+body.menu-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-menu {
+    transition: none;
+  }
+}
+
+
+
+/* Skincare tab: one line saying the avoid list is in effect, with a link to it. */
+.avoid-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+}
+
+.avoid-note a {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Makeup cards: the avoid banner sits on the card, outside the ingredients. */
+.product-info .makeup-avoided,
+.identification .makeup-avoided {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fde8e8;
+  color: #8a1c1c;
+  font-size: 0.85rem;
+}
+
+/* Scanning a makeup barcode on the Makeup tab, under the photo button. */
+.makeup-barcode {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 12px;
+}
+
+.makeup-barcode .lookup-or {
+  margin: 0;
+}
+
+.makeup-barcode-result:empty {
+  display: none;
+}
+
+.makeup-barcode-result {
+  width: 100%;
+  max-width: 320px;
 }

@@ -1,4 +1,4 @@
-// The "My products" section of the Skincare tab: the products the user saved,
+// The My products page: the skincare the user saved from the Skincare tab,
 // each with a note of their own, marked as worked or irritated, and with a
 // Remove button that takes out just that one (with Undo). Above them, "What's irritating my skin?" lists
 // ingredients the irritating products share, to add to the avoid list.
@@ -26,7 +26,8 @@ import {
 } from "./my-products.js";
 import { realProductCard } from "./real-product-card.js";
 
-const section = document.getElementById("my-products-section");
+const emptyMessage = document.getElementById("my-products-empty");
+const irritationBox = document.getElementById("irritation-box");
 const countText = document.getElementById("my-products-count");
 const statusText = document.getElementById("my-products-status");
 const list = document.getElementById("my-products-list");
@@ -347,15 +348,16 @@ function renderIrritation() {
   }
 }
 
-// Shown once something is saved, and kept while an Undo is on offer even if
-// the last product was removed.
+// With nothing saved, the page says how to save a product, and the
+// irritation finder is hidden since there's nothing to mark.
 function render() {
   countText.textContent = String(myProducts.length);
   expirySummaryText.textContent = expirySummary(myProducts, todayText());
   expirySummaryText.hidden = expirySummaryText.textContent === "";
   list.replaceChildren(...myProducts.map((product) => realProductCard(product, avoidList, cardActions(product))));
   renderIrritation();
-  section.hidden = myProducts.length === 0 && statusText.childElementCount === 0;
+  emptyMessage.hidden = myProducts.length > 0;
+  irritationBox.hidden = myProducts.length === 0;
 }
 
 onMyProductsChange((changedProducts) => {

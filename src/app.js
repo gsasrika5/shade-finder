@@ -13,12 +13,17 @@ import { renderIdentification } from "./identification-view.js";
 import { identifyProduct, IdentifyError } from "./identify.js";
 import { photoProblem } from "./photo-quality.js";
 import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js";
-import { animalTestingBadge, ingredientList } from "./product-details.js";
+import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
+import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
+import { setUpMakeupBarcode } from "./makeup-barcode.js";
+import { ingredientsCheck } from "./makeup-ingredients.js";
+import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js";
 import { products } from "./products.js";
 import { addRecentProduct, loadRecentProducts, storeRecentProducts } from "./recent-products.js";
 import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
 import { parsePaidPrice, savingsLabel } from "./savings.js";
 import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js";
+import { showSavedCount } from "./side-menu.js";
 import { splitSwatch } from "./swatch.js";
 
 const MAX_PHOTO_WIDTH = 800;
@@ -57,20 +62,22 @@ const identificationStatus = document.getElementById("identification-status");
 const identificationResult = document.getElementById("identification-result");
 const brandInput = document.getElementById("brand-input");
 const paidPriceInput = document.getElementById("paid-price-input");
-const crueltyFreeCheckbox = document.getElementById("pref-cruelty-free");
-const noDyesCheckbox = document.getElementById("pref-no-dyes");
-const veganCheckbox = document.getElementById("pref-vegan");
 const maxPriceInput = document.getElementById("pref-max-price");
-const undertoneSelect = document.getElementById("pref-undertone");
+const resultsHeading = document.getElementById("results-heading");
+const hiddenStatus = document.getElementById("hidden-status");
+const hiddenProductsPanel = document.getElementById("hidden-products");
+const hiddenSummary = document.getElementById("hidden-summary");
+const hiddenList = document.getElementById("hidden-list");
 const preferencesSummary = document.getElementById("preferences-summary");
 const colorGuess = document.getElementById("color-guess");
 const colorGuessNote = document.getElementById("color-guess-note");
 const guessFeedback = document.getElementById("guess-feedback");
+const avoidNoteSummary = document.getElementById("avoid-note-summary");
+// The makeup part of the user's ⛔ My ingredients to avoid list.
+const avoidList = makeupPart(loadAvoidList());
 const brandCheck = document.getElementById("brand-check");
 const brandCheckHeading = document.getElementById("brand-check-heading");
 const brandCheckLinkList = document.getElementById("brand-check-links");
-const savedLink = document.getElementById("saved-link");
-const savedCount = document.getElementById("saved-count");
 
 const context = canvas.getContext("2d", { willReadFrequently: true });
 let pickedColor = null;
@@ -86,6 +93,9 @@ let categoryFromGuess = false;
 const PRODUCT_TYPES = ["lipstick", "foundation", "blush"];
 let recentProducts = loadRecentProducts();
 let savedShades = loadSavedShades();
+let hiddenProducts = loadHiddenProducts();
+// The product just hidden, for Undo; cleared once it's shown again.
+let lastHidden = null;
 
 // Browser storage can be blocked (for example in private windows), so the app
 // still works without it; the key just won't be remembered.
@@ -263,21 +273,13 @@ function pickShade(x, y, warningFocus = { x, y }) {
 function currentPreferences() {
   const maxPrice = Number(maxPriceInput.value);
   return {
-    crueltyFree: crueltyFreeCheckbox.checked,
-    noDyes: noDyesCheckbox.checked,
-    vegan: veganCheckbox.checked,
     // An empty, zero, or negative price means "any price".
     maxPrice: maxPriceInput.value !== "" && maxPrice > 0 ? maxPrice : null,
-    undertone: undertoneSelect.value || null,
   };
 }
 
 function showPreferences(preferences) {
-  crueltyFreeCheckbox.checked = preferences.crueltyFree;
-  noDyesCheckbox.checked = preferences.noDyes;
-  veganCheckbox.checked = preferences.vegan;
   maxPriceInput.value = preferences.maxPrice ?? "";
-  undertoneSelect.value = preferences.undertone ?? "";
 }
 
 // Orders matches by how many checked preferences they meet, keeping
@@ -430,7 +432,8 @@ function renderResults() {
     return;
   }
 
-  const closeMatches = findClosestProducts(pickedColor, products, {
+  const shownProducts = products.filter((product) => !isHidden(hiddenProducts, product.lineId));
+  const closeMatches = findClosestProducts(pickedColor, shownProducts, {
     category: categorySelect.value,
     excludeBrand: brandInput.value,
     limit: Infinity,
@@ -450,10 +453,6 @@ function renderResults() {
         <p class="product-brand"></p>
         <p class="product-name"></p>
         <p class="product-meta"><span class="product-price"></span> · <span class="product-match"></span></p>
-        <details class="product-ingredients">
-          <summary>Ingredients</summary>
-          <p class="ingredients-note">Sample data until real products are added.</p>
-        </details>
       </div>`;
     item.prepend(
       splitSwatch(rgbToHex(pickedColor), product.shadeHex, `Your color next to ${product.name}`, {
@@ -461,12 +460,19 @@ function renderResults() {
         withLabels: true,
       }),
     );
-    item.querySelector(".product-info").append(saveButton(product));
+    const info = item.querySelector(".product-info");
+    const photo = productPhoto(product);
+    if (photo) {
+      info.prepend(photo);
+    }
+    info.append(ingredientsCheck(product, avoidList), saveButton(product));
+    item.append(cardMenu(product));
     item.querySelector(".product-brand").textContent = product.brand;
     item.querySelector(".product-name").textContent = product.name;
-    item.querySelector(".product-price").textContent = `$${product.price}`;
+    item.querySelector(".product-price").textContent = priceText(product);
     item.querySelector(".product-match").textContent = `${product.match}% match`;
-    const savings = savingsLabel(product.price, paidPrice);
+    const dollars = priceInDollars(product);
+    const savings = dollars === null ? null : savingsLabel(dollars, paidPrice);
     if (savings) {
       const savingsText = document.createElement("span");
       savingsText.className = savings.saves ? "product-savings saves" : "product-savings";
@@ -479,9 +485,9 @@ function renderResults() {
       fitPercent.textContent = `${product.fitPercent}% preferences matched`;
       item.querySelector(".product-meta").append(" · ", fitPercent);
     }
-    item.querySelector(".product-meta").after(animalTestingBadge(product.animalTesting));
-    if (product.undertone) {
-      item.querySelector(".product-meta").after(undertoneLabel(product.undertone, currentPreferences().undertone));
+    const tags = productTags(product);
+    if (tags) {
+      item.querySelector(".product-meta").after(tags);
     }
     if (product.fits) {
       item.classList.add("product-fits");
@@ -490,9 +496,87 @@ function renderResults() {
       fitsLabel.textContent = "✓ Fits what matters to you";
       item.querySelector(".product-brand").before(fitsLabel);
     }
-    item.querySelector(".product-ingredients summary").after(ingredientList(product.ingredients));
     resultsList.append(item);
   }
+}
+
+// The ⋯ menu in a card's corner: hide the product because it's discontinued,
+// or because it's not for the user. Either way every shade of it is hidden.
+function cardMenu(product) {
+  const menu = document.createElement("details");
+  menu.className = "card-menu";
+  const toggle = document.createElement("summary");
+  toggle.textContent = "⋯";
+  toggle.setAttribute("aria-label", `More options for ${product.brand} ${product.productName}`);
+  toggle.title = "More options";
+  const choices = document.createElement("div");
+  choices.className = "card-menu-choices";
+  const choiceLabels = { discontinued: "🚫 Discontinued, don't show it", "not-for-me": "🙈 Don't show me this" };
+  for (const [reason, label] of Object.entries(choiceLabels)) {
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.className = "secondary card-menu-choice";
+    choice.dataset.reason = reason;
+    choice.textContent = label;
+    choice.addEventListener("click", () => hide(product, reason));
+    choices.append(choice);
+  }
+  menu.append(toggle, choices);
+  return menu;
+}
+
+function hide(product, reason) {
+  hiddenProducts = hideProduct(hiddenProducts, product, reason);
+  storeHiddenProducts(hiddenProducts);
+  lastHidden = hiddenProducts[0];
+  renderHiddenProducts();
+  renderResults();
+  // The card is gone, so keep the keyboard on Undo.
+  hiddenStatus.querySelector("button")?.focus();
+}
+
+function showAgain(lineId) {
+  hiddenProducts = showProductAgain(hiddenProducts, lineId);
+  storeHiddenProducts(hiddenProducts);
+  if (lastHidden?.lineId === lineId) {
+    lastHidden = null;
+  }
+  renderHiddenProducts();
+  renderResults();
+}
+
+// "Hidden NYX Soft Matte Lip Cream (discontinued). Undo" right after hiding,
+// and the folded list of everything hidden, each with Show again.
+function renderHiddenProducts() {
+  hiddenStatus.replaceChildren();
+  if (lastHidden) {
+    const undo = document.createElement("button");
+    undo.type = "button";
+    undo.className = "secondary hidden-undo";
+    undo.textContent = "Undo";
+    undo.addEventListener("click", () => showAgain(lastHidden.lineId));
+    hiddenStatus.append(
+      `Hidden ${lastHidden.brand} ${lastHidden.productName} (${HIDE_REASONS[lastHidden.reason].toLowerCase()}). `,
+      undo,
+    );
+  }
+  hiddenProductsPanel.hidden = hiddenProducts.length === 0;
+  hiddenSummary.textContent = `🚫 ${hiddenProducts.length} ${hiddenProducts.length === 1 ? "product" : "products"} hidden · Show list`;
+  hiddenList.replaceChildren(
+    ...hiddenProducts.map((hidden) => {
+      const item = document.createElement("li");
+      const showButton = document.createElement("button");
+      showButton.type = "button";
+      showButton.className = "secondary";
+      showButton.textContent = "Show again";
+      showButton.setAttribute("aria-label", `Show ${hidden.brand} ${hidden.productName} again`);
+      showButton.addEventListener("click", () => showAgain(hidden.lineId));
+      const name = document.createElement("span");
+      name.textContent = `${hidden.brand} ${hidden.productName} · ${HIDE_REASONS[hidden.reason]}`;
+      item.append(name, showButton);
+      return item;
+    }),
+  );
 }
 
 // A ♡ button that saves the product to "My saved shades", or removes it once
@@ -507,7 +591,11 @@ function saveButton(product) {
   button.setAttribute("aria-pressed", String(saved));
   button.setAttribute("aria-label", `${saved ? "Remove" : "Save"} ${product.name} by ${product.brand}`);
   button.addEventListener("click", () =>
-    toggleSaved(product.id, { yourColor: rgbToHex(pickedColor), match: product.match }),
+    toggleSaved(product.id, {
+      yourColor: rgbToHex(pickedColor),
+      match: product.match,
+      paidPrice: parsePaidPrice(paidPriceInput.value) ?? undefined,
+    }),
   );
   return button;
 }
@@ -516,7 +604,7 @@ function toggleSaved(productId, details) {
   const savePressed = document.activeElement?.classList.contains("save-button");
   savedShades = toggleSavedShade(savedShades, productId, details);
   storeSavedShades(savedShades);
-  renderSavedLink();
+  renderSavedCount();
   renderResults();
   // The matches are redrawn, so keep focus on the button that was pressed.
   if (savePressed) {
@@ -524,29 +612,14 @@ function toggleSaved(productId, details) {
   }
 }
 
-// The saved shades live on their own page; this shows how many there are and
-// links there once at least one is saved.
-function renderSavedLink() {
-  savedLink.hidden = savedShades.length === 0;
-  savedCount.textContent = savedShades.length;
+// "⛔ Following your avoid list: 1 added · 1 flag off. Edit your list"
+function renderAvoidNote() {
+  avoidNoteSummary.textContent = describeAvoidList(avoidList);
 }
 
-// Names a foundation's undertone and, once the user has picked theirs, says
-// whether the two match.
-function undertoneLabel(productUndertone, userUndertone) {
-  const label = document.createElement("p");
-  label.className = "undertone-label";
-  label.textContent = `${capitalize(productUndertone)} undertone`;
-  if (userUndertone !== null) {
-    const matches = productUndertone === userUndertone;
-    label.classList.add(matches ? "undertone-match" : "undertone-mismatch");
-    label.textContent += matches ? " · ✓ matches yours" : ` · yours is ${userUndertone}`;
-  }
-  return label;
-}
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.slice(1);
+// The saved shades live on their own page; the side menu shows how many.
+function renderSavedCount() {
+  showSavedCount(savedShades.length);
 }
 
 photoInput.addEventListener("change", () => handlePhoto(photoInput.files[0]));
@@ -567,12 +640,10 @@ sortSelect.addEventListener("change", () => {
   renderResults();
 });
 paidPriceInput.addEventListener("input", renderResults);
-for (const preferenceInput of [crueltyFreeCheckbox, noDyesCheckbox, veganCheckbox, maxPriceInput, undertoneSelect]) {
-  preferenceInput.addEventListener("input", () => {
-    savePreferences(currentPreferences());
-    renderResults();
-  });
-}
+maxPriceInput.addEventListener("input", () => {
+  savePreferences(currentPreferences());
+  renderResults();
+});
 
 brandInput.addEventListener("input", () => {
   renderBrandCheck();
@@ -673,9 +744,33 @@ async function restoreRememberedSearch() {
   }
 }
 
+// A scanned barcode named the product: its brand goes in the brand box, so
+// matches are other brands. When its shade's color is known, the matches
+// show for that color right away, as if the user had tapped it in a photo.
+function useScannedProduct(product, shade) {
+  brandInput.value = (shade?.brand ?? product.brand.split(",")[0]).trim();
+  renderBrandCheck();
+  if (!shade) {
+    renderResults();
+    return;
+  }
+  latestIdentification += 1;
+  pickedSpot = null;
+  originalPhotoSize = null;
+  photoArea.hidden = true;
+  photoWarning.hidden = true;
+  pickedColor = hexToRgb(shade.shadeHex);
+  categorySelect.value = shade.category;
+  categoryFromGuess = true;
+  guessAnswer = "confirmed";
+  renderResults();
+  resultsHeading.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 // Clears the current product (photo, tapped color, brand, price, and matches).
 // Saved shades, recent products, and "What matters to you?" choices stay.
 function clearCurrentProduct() {
+  clearScan();
   // Drop any AI answer still on its way for the old photo.
   latestIdentification += 1;
   pickedColor = null;
@@ -760,7 +855,11 @@ window.addEventListener("pagehide", rememberCurrentSearch);
 
 showPreferences(loadPreferences());
 sortSelect.value = loadSortChoice();
-renderSavedLink();
+renderSavedCount();
+renderAvoidNote();
+renderHiddenProducts();
+// Read fresh each scan, so a list changed in another tab is followed.
+const clearScan = setUpMakeupBarcode({ getAvoidList: () => makeupPart(loadAvoidList()), products, onScanned: useScannedProduct });
 showKeyStatus();
 renderRecentProducts();
 restoreRememberedSearch();

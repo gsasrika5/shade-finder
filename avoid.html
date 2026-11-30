@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My ingredients to avoid · Shade Atelier</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
+  </head>
+  <body>
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
+        <a href="index.html">💄 Makeup</a>
+        <a href="skincare.html">🧴 Skincare</a>
+        <a href="my-preferences.html">🪞 My preferences</a>
+        <a href="analysis.html">✨ Analysis</a>
+        <a href="my-products.html">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html" aria-current="page">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
+    <header>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
+      <h1>⛔ My ingredients to avoid</h1>
+      <p class="tagline">
+        Keep one list for makeup and one for skincare. Your choices are saved on this device.
+      </p>
+    </header>
+
+    <main>
+      <section class="avoid-section" aria-labelledby="makeup-avoid-heading">
+        <h2 id="makeup-avoid-heading">💄 Makeup</h2>
+        <p class="hint">Makeup matches and saved shades follow this list.</p>
+        <p class="avoid-summary">In effect: <span id="makeup-avoid-summary"></span></p>
+        <form id="makeup-avoid-form" class="avoid-form">
+          <label class="brand-field" for="makeup-avoid-input">
+            Add an ingredient you avoid in makeup
+            <input id="makeup-avoid-input" autocomplete="off" maxlength="60" placeholder="e.g. carmine" />
+          </label>
+          <button type="submit">Add</button>
+        </form>
+        <p id="makeup-avoid-problem" class="avoid-problem" role="status"></p>
+        <p id="makeup-avoid-custom-empty" class="empty">Nothing added yet. Makeup with an ingredient you add gets a ⛔ banner.</p>
+        <ul id="makeup-avoid-custom-list" class="avoid-custom-list"></ul>
+        <fieldset class="avoid-groups">
+          <legend>Flag these in makeup (uncheck any you're OK with)</legend>
+          <div id="makeup-avoid-group-list"></div>
+        </fieldset>
+      </section>
+
+      <section class="avoid-section" aria-labelledby="avoid-heading">
+        <h2 id="avoid-heading">🧴 Skincare</h2>
+        <p class="hint">Products you scan or search, My products, and the dupes demo follow this list.</p>
+        <p class="avoid-summary">In effect: <span id="avoid-summary"></span></p>
+        <form id="avoid-form" class="avoid-form">
+          <label class="brand-field" for="avoid-input">
+            Add an ingredient you avoid in skincare
+            <input id="avoid-input" autocomplete="off" maxlength="60" placeholder="e.g. coconut oil" />
+          </label>
+          <button type="submit">Add</button>
+        </form>
+        <p id="avoid-problem" class="avoid-problem" role="status"></p>
+        <p id="avoid-custom-empty" class="empty">Nothing added yet. Skincare with an ingredient you add gets a ⛔ banner.</p>
+        <ul id="avoid-custom-list" class="avoid-custom-list"></ul>
+        <fieldset class="avoid-groups">
+          <legend>Flag these in skincare (uncheck any you're OK with)</legend>
+          <div id="avoid-group-list"></div>
+        </fieldset>
+      </section>
+    </main>
+
+    <script type="module" src="src/avoid-list-page.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
+  </body>
+</html>

@@ -5,10 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My saved shades · Shade Atelier</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
   </head>
   <body>
+    <nav id="side-menu" class="side-menu" aria-label="Pages">
+      <div class="side-menu-profile">
+        <span class="side-menu-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" /><path d="M4 21c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5z" /></svg>
+        </span>
+        <p class="side-menu-title">Shade Atelier</p>
+      </div>
+      <div class="side-menu-links">
+        <a href="index.html">💄 Makeup</a>
+        <a href="skincare.html">🧴 Skincare</a>
+        <a href="my-preferences.html">🪞 My preferences</a>
+        <a href="analysis.html">✨ Analysis</a>
+        <a href="my-products.html">🧺 My products (<span class="menu-my-products-count">0</span>)</a>
+        <a href="saved.html" aria-current="page">♥ Saved shades (<span class="menu-saved-count">0</span>)</a>
+        <a href="avoid.html">⛔ My ingredients to avoid (<span class="menu-avoid-count">0</span>)</a>
+      </div>
+      <button id="menu-close" class="secondary menu-close" type="button">✕ Close menu</button>
+    </nav>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+
     <header>
-      <a class="back-link" href="index.html">← Back to Shade Atelier</a>
+      <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
       <h1>♥ My saved shades</h1>
       <p class="tagline">The shades you saved, kept on this device.</p>
     </header>
@@ -25,12 +52,13 @@
         </div>
         <ul id="saved-list" class="results-list"></ul>
         <p id="saved-flags-note" class="hint flags-note">
-          ⓘ Each dye's reason links to its source (the FDA), checked November 2026. 🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not
+          ⓘ Each flag's reason links to its source (the FDA, EU rules, or research), checked November 2026. 🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not
           medical advice; always check the label.
         </p>
       </section>
     </main>
 
     <script type="module" src="src/saved-page.js"></script>
+    <script type="module" src="src/side-menu.js"></script>
   </body>
 </html>

@@ -1,15 +1,15 @@
 // The Skincare tab: search for a product you own, then see cheaper products of
 // the same type that share its key ingredients.
-import { checkIngredients, loadAvoidList, onAvoidListChange, personalWarning } from "./avoid-list.js";
+import { checkIngredients, describeAvoidList, loadAvoidList, onAvoidListChange, personalWarning } from "./avoid-list.js";
 import { animalTestingBadge, ingredientCheck, ingredientList } from "./product-details.js";
-import { savingsLabel } from "./savings.js";
+import { parsePaidPrice, savingsLabel } from "./savings.js";
+import { loadGentleOnly, loadSkincareMaxPrice, saveGentleOnly, saveSkincareMaxPrice } from "./skincare-choices.js";
 import { findSkincareDupes, searchSkincare } from "./skincare-match.js";
 import { skincareProducts } from "./skincare-products.js";
 
 // The picked product is remembered for this tab, so switching to Makeup and
 // back keeps it.
 const SELECTED_STORAGE = "shadeFinder.skincareProduct";
-const GENTLE_ONLY_STORAGE = "shadeFinder.skincareGentleOnly";
 
 const searchInput = document.getElementById("skincare-search");
 const searchHint = document.getElementById("skincare-search-hint");
@@ -18,6 +18,9 @@ const selectedArea = document.getElementById("skincare-selected");
 const dupesEmpty = document.getElementById("skincare-dupes-empty");
 const dupesList = document.getElementById("skincare-dupes");
 const gentleOnlyCheckbox = document.getElementById("skincare-gentle-only");
+const maxPriceInput = document.getElementById("skincare-max-price");
+const priceSummary = document.getElementById("skincare-price-summary");
+const avoidNoteSummary = document.getElementById("avoid-note-summary");
 
 let selectedProduct = null;
 let avoidList = loadAvoidList();
@@ -52,7 +55,7 @@ function renderSearchResults() {
 
 // One product card: brand, name, type, price, and details. Dupes also say
 // which key ingredients they share and how much they save.
-function skincareCard(product, { label, shared, savings }) {
+function skincareCard(product, { label, shared, savings, underMaxPrice = null }) {
   const item = document.createElement("li");
   item.className = "product-card skincare-card";
   item.innerHTML = `
@@ -68,6 +71,13 @@ function skincareCard(product, { label, shared, savings }) {
       </details>
     </div>`;
   item.querySelector(".skincare-label").textContent = label;
+  if (underMaxPrice !== null) {
+    item.classList.add("product-fits");
+    const fitsLabel = document.createElement("p");
+    fitsLabel.className = "fits-label";
+    fitsLabel.textContent = `✓ Under your $${underMaxPrice}`;
+    item.querySelector(".skincare-label").before(fitsLabel);
+  }
   item.querySelector(".product-brand").textContent = product.brand;
   item.querySelector(".product-name").textContent = product.name;
   item.querySelector(".product-type").textContent = capitalize(product.type);
@@ -120,7 +130,14 @@ function renderDupes() {
     return;
   }
   const gentleOnly = gentleOnlyCheckbox.checked;
-  const dupes = findSkincareDupes(selectedProduct, skincareProducts, { gentleOnly, avoidList });
+  const maxPrice = parsePaidPrice(maxPriceInput.value);
+  const dupes = findSkincareDupes(selectedProduct, skincareProducts, { gentleOnly, avoidList, maxPrice });
+  const fittingCount = dupes.filter((dupe) => dupe.underMaxPrice).length;
+  priceSummary.hidden = maxPrice === null || dupes.length === 0;
+  priceSummary.textContent =
+    fittingCount === 0
+      ? `None of these dupes are under $${maxPrice}, so here are the closest ones.`
+      : `${fittingCount} of ${dupes.length} dupes are under $${maxPrice}.`;
   dupesEmpty.hidden = dupes.length > 0;
   dupesEmpty.textContent = gentleOnly
     ? "No cheaper dupes without ingredients to watch or that you avoid. Uncheck the box above to see all dupes."
@@ -129,28 +146,15 @@ function renderDupes() {
     ...dupes.map((dupe) =>
       skincareCard(
         { ...dupe, matchedAgainst: selectedProduct.keyIngredients.length },
-        { label: "Cheaper dupe", shared: dupe.sharedIngredients, savings: savingsLabel(dupe.price, selectedProduct.price) },
+        {
+          label: "Cheaper dupe",
+          shared: dupe.sharedIngredients,
+          savings: savingsLabel(dupe.price, selectedProduct.price),
+          underMaxPrice: dupe.underMaxPrice ? maxPrice : null,
+        },
       ),
     ),
   );
-}
-
-// Browser storage can be blocked (for example in private windows); the box
-// then starts unchecked and just isn't remembered.
-function loadGentleOnly() {
-  try {
-    return localStorage.getItem(GENTLE_ONLY_STORAGE) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function saveGentleOnly(gentleOnly) {
-  try {
-    localStorage.setItem(GENTLE_ONLY_STORAGE, String(gentleOnly));
-  } catch {
-    // Not remembered, but the choice still applies for this visit.
-  }
 }
 
 function restoreSelectedProduct() {
@@ -171,9 +175,22 @@ gentleOnlyCheckbox.addEventListener("change", () => {
   saveGentleOnly(gentleOnlyCheckbox.checked);
   renderDupes();
 });
+// An empty, zero, negative, or non-number price means "any price".
+maxPriceInput.addEventListener("input", () => {
+  saveSkincareMaxPrice(parsePaidPrice(maxPriceInput.value));
+  renderDupes();
+});
+// "⛔ Following your avoid list: 2 added · 1 flag off. Edit your list"
+function renderAvoidNote() {
+  avoidNoteSummary.textContent = describeAvoidList(avoidList);
+}
+
 onAvoidListChange((changedList) => {
   avoidList = changedList;
+  renderAvoidNote();
   renderSelected();
 });
+renderAvoidNote();
 gentleOnlyCheckbox.checked = loadGentleOnly();
+maxPriceInput.value = loadSkincareMaxPrice() ?? "";
 restoreSelectedProduct();
