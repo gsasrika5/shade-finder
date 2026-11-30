@@ -81,20 +81,58 @@ export function shadeAnalysis(savedShades, products) {
   };
 }
 
+const toCents = (amount) => Math.round(amount * 100) / 100;
+
+export const SAVINGS_ORDERS = ["oldest", "newest", "biggest"];
+
+// The savings rows in the chosen order: as saved (oldest first), newest
+// first, or biggest saving first (ties keep the order saved). Returns a new
+// list.
+export function orderSavings(rows, order) {
+  if (order === "newest") {
+    return [...rows].reverse();
+  }
+  if (order === "biggest") {
+    return [...rows].sort((a, b) => b.difference - a.difference);
+  }
+  return [...rows];
+}
+
 // Savings: for shades saved with what the user paid for their own product,
-// how much each match costs less (or more). Only dollar prices compare.
+// one row each, in the order they were saved, with what they paid, the
+// match's price, and the difference. The total adds up only the matches that
+// cost less. Only dollar prices compare; shades left out are listed in
+// skipped with why: "no-paid" (saved without what the user paid) or
+// "no-dollar-price" (its price isn't listed or isn't in dollars). Shades the
+// user chose to ignore are left out of everything and only counted.
 export function savingsAnalysis(savedShades, products) {
-  const compared = savedWithProducts(savedShades, products)
+  const all = savedWithProducts(savedShades, products);
+  const ignoredIds = all.filter(({ shade }) => shade.ignoreSavings).map(({ shade }) => shade.id);
+  const saved = all.filter(({ shade }) => !shade.ignoreSavings);
+  const skipped = saved
+    .filter(({ shade, product }) => !shade.paidPrice || priceInDollars(product) === null)
+    .map(({ shade, product }) => ({
+      id: shade.id,
+      brand: product.brand,
+      name: product.name,
+      reason: priceInDollars(product) === null ? "no-dollar-price" : "no-paid",
+    }));
+  const rows = saved
     .filter(({ shade, product }) => shade.paidPrice && priceInDollars(product) !== null)
     .map(({ shade, product }) => ({
-      name: `${product.brand} ${product.name}`,
-      difference: Math.round((shade.paidPrice - priceInDollars(product)) * 100) / 100,
+      brand: product.brand,
+      name: product.name,
+      shadeHex: product.shadeHex,
+      paid: shade.paidPrice,
+      price: priceInDollars(product),
+      difference: toCents(shade.paidPrice - priceInDollars(product)),
     }));
-  const cheaper = compared.filter(({ difference }) => difference > 0);
+  const cheaper = rows.filter(({ difference }) => difference > 0);
   return {
-    comparedCount: compared.length,
+    rows,
+    skipped,
+    ignoredIds,
     cheaperCount: cheaper.length,
-    totalSaved: Math.round(cheaper.reduce((sum, { difference }) => sum + difference, 0) * 100) / 100,
-    biggest: cheaper.sort((a, b) => b.difference - a.difference)[0] ?? null,
+    totalSaved: toCents(cheaper.reduce((sum, { difference }) => sum + difference, 0)),
   };
 }

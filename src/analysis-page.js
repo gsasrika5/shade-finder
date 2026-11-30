@@ -1,5 +1,5 @@
 // The Analysis page: draws the three cards from what's saved on this device.
-import { skincareAnalysis, savingsAnalysis, shadeAnalysis } from "./analysis.js";
+import { orderSavings, SAVINGS_ORDERS, skincareAnalysis, savingsAnalysis, shadeAnalysis } from "./analysis.js";
 import { loadAvoidList } from "./avoid-list.js";
 import { loadMyProducts } from "./my-products.js";
 import { typicalHex } from "./color.js";
@@ -7,7 +7,8 @@ import { isHidden, loadHiddenProducts } from "./hidden-products.js";
 import { COLOR_FAMILIES, LOOKS, loadPalette, paletteColors, paletteMatch, palettePicks, savePalette } from "./palette.js";
 import { priceText } from "./product-details.js";
 import { products } from "./products.js";
-import { loadSavedShades } from "./saved-shades.js";
+import { loadSavedShades, setIgnoreSavings, setPaidPrice, storeSavedShades } from "./saved-shades.js";
+import { parsePaidPrice } from "./savings.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -89,19 +90,146 @@ function renderShades() {
   fillBars($("shade-brands"), result.brands, result.shadeCount, "");
 }
 
+// One labeled number in a savings row, like "You paid / $30".
+function figure(label, value, className = "") {
+  const cell = document.createElement("div");
+  cell.className = `savings-figure ${className}`.trim();
+  const labelText = document.createElement("span");
+  labelText.className = "savings-figure-label";
+  labelText.textContent = label;
+  const valueText = document.createElement("span");
+  valueText.className = "savings-figure-value";
+  valueText.textContent = value;
+  cell.append(labelText, valueText);
+  return cell;
+}
+
+function savingsRow(row) {
+  const item = document.createElement("li");
+  item.className = "savings-row";
+  const title = document.createElement("p");
+  title.className = "savings-row-title";
+  const swatch = document.createElement("span");
+  swatch.className = "palette-swatch small";
+  swatch.style.background = row.shadeHex;
+  swatch.setAttribute("aria-hidden", "true");
+  const name = document.createElement("span");
+  name.textContent = `${row.brand} ${row.name}`;
+  title.append(swatch, name);
+  const saves = row.difference > 0;
+  const figures = document.createElement("div");
+  figures.className = "savings-figures";
+  figures.append(
+    figure("You paid", dollars(row.paid)),
+    figure("This one", dollars(row.price)),
+    figure(saves ? "You save" : "Costs", saves ? dollars(row.difference) : row.difference === 0 ? "Same" : `${dollars(-row.difference)} more`, saves ? "saves" : "costs-more"),
+  );
+  item.append(title, figures);
+  return item;
+}
+
+const SAVINGS_ORDER_STORAGE = "shadeFinder.savingsOrder";
+
+// The savings sort choice, remembered on this device. Storage can be
+// blocked; then it starts as Oldest saved first and isn't remembered.
+function loadSavingsOrder() {
+  try {
+    const saved = localStorage.getItem(SAVINGS_ORDER_STORAGE);
+    return SAVINGS_ORDERS.includes(saved) ? saved : "oldest";
+  } catch {
+    return "oldest";
+  }
+}
+
+function saveSavingsOrder(order) {
+  try {
+    localStorage.setItem(SAVINGS_ORDER_STORAGE, order);
+  } catch {
+    // Not remembered, but the order still applies for this visit.
+  }
+}
+
+// "Ignore" on a left-out shade, for one the user doesn't want in savings.
+function ignoreButton(skipped, name) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary skipped-ignore";
+  button.textContent = "Ignore";
+  button.setAttribute("aria-label", `Ignore ${name} in savings`);
+  button.addEventListener("click", () => {
+    storeSavedShades(setIgnoreSavings(loadSavedShades(), skipped.id, true));
+    renderSavings();
+  });
+  return button;
+}
+
+// A saved shade savings had to leave out, with why and an Ignore button. One
+// saved without what the user paid gets a box to add it now.
+function skippedItem(skipped) {
+  const item = document.createElement("li");
+  const name = `${skipped.brand} ${skipped.name}`;
+  if (skipped.reason === "no-dollar-price") {
+    item.append(`${name}: its price isn't listed in dollars, so it can't be compared. `, ignoreButton(skipped, name));
+    return item;
+  }
+  const form = document.createElement("form");
+  form.className = "skipped-paid-form";
+  // The app's own message, since some phones don't show the browser's.
+  form.noValidate = true;
+  const label = document.createElement("label");
+  label.textContent = `${name} was saved without what you paid. What did you pay? $`;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "1";
+  input.step = "0.01";
+  input.inputMode = "decimal";
+  input.placeholder = "e.g. 30";
+  input.setAttribute("aria-label", `What you paid, to compare with ${name}`);
+  label.append(input);
+  const add = document.createElement("button");
+  add.type = "submit";
+  add.className = "secondary";
+  add.textContent = "Add";
+  const problem = document.createElement("p");
+  problem.className = "hint";
+  problem.setAttribute("role", "status");
+  form.append(label, add, ignoreButton(skipped, name), problem);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const paid = parsePaidPrice(input.value);
+    if (paid === null) {
+      problem.textContent = "Type a price above $0, like 30.";
+      return;
+    }
+    storeSavedShades(setPaidPrice(loadSavedShades(), skipped.id, paid));
+    renderSavings();
+  });
+  item.append(form);
+  return item;
+}
+
 function renderSavings() {
   const result = savingsAnalysis(loadSavedShades(), products);
   const text = $("savings-analysis");
-  if (result.comparedCount === 0) {
+  $("savings-total").hidden = result.cheaperCount === 0;
+  $("savings-total-amount").textContent = dollars(result.totalSaved);
+  // Sorting only helps with two or more rows.
+  $("savings-sort-field").hidden = result.rows.length < 2;
+  $("savings-rows").replaceChildren(...orderSavings(result.rows, $("savings-sort").value).map(savingsRow));
+  $("savings-skipped").hidden = result.skipped.length === 0;
+  $("savings-skipped-list").replaceChildren(...result.skipped.map(skippedItem));
+  const ignored = result.ignoredIds.length;
+  $("savings-ignored").hidden = ignored === 0;
+  $("savings-ignored-text").textContent = `🙈 ${plural(ignored, "saved shade")} ignored here.`;
+  if (result.rows.length === 0) {
     text.textContent =
       "Nothing to compare yet. On the Makeup tab, type what you paid in \"What did you pay for it?\", then tap ♡ Save on a cheaper match.";
   } else if (result.cheaperCount === 0) {
-    text.textContent = `None of the ${plural(result.comparedCount, "shade")} you saved with a price cost less than what you paid.`;
+    text.textContent = `None of the ${plural(result.rows.length, "shade")} you saved with a price cost less than what you paid.`;
   } else {
-    text.textContent =
-      `Switching to your ${plural(result.cheaperCount, "cheaper saved shade")} would save about ${dollars(result.totalSaved)} in all. ` +
-      `The biggest: ${result.biggest.name}, ${dollars(result.biggest.difference)} less.`;
+    text.textContent = "";
   }
+  text.hidden = text.textContent === "";
 }
 
 let palette = loadPalette();
@@ -185,6 +313,19 @@ function renderPalette() {
     }),
   );
 }
+
+// Brings every ignored shade back into savings.
+$("savings-unignore").addEventListener("click", () => {
+  const shades = loadSavedShades();
+  storeSavedShades(shades.reduce((list, shade) => setIgnoreSavings(list, shade.id, false), shades));
+  renderSavings();
+});
+
+$("savings-sort").value = loadSavingsOrder();
+$("savings-sort").addEventListener("change", () => {
+  saveSavingsOrder($("savings-sort").value);
+  renderSavings();
+});
 
 renderPalette();
 renderSkincare();

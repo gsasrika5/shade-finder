@@ -1578,6 +1578,111 @@ details.ai-key {
   margin-bottom: 4px;
 }
 
+.savings-total {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+}
+
+.savings-total-amount {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #1a7f37;
+  line-height: 1.1;
+}
+
+.savings-skipped h3 {
+  margin: 8px 0 4px;
+  font-size: 1rem;
+}
+
+.savings-skipped-list {
+  padding-left: 18px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.skipped-paid-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.skipped-paid-form input {
+  width: 6em;
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.skipped-paid-form .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.savings-sort {
+  margin-top: 6px;
+}
+
+.savings-rows {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.savings-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.savings-row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Three labeled numbers side by side. */
+.savings-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.savings-figure {
+  display: grid;
+  gap: 2px;
+}
+
+.savings-figure-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.savings-figure-value {
+  font-weight: 700;
+}
+
+.savings-figure.saves .savings-figure-value {
+  color: #1a7f37;
+}
+
+.savings-figure.costs-more .savings-figure-value {
+  color: var(--muted);
+}
+
 .shade-palette {
   display: flex;
   flex-wrap: wrap;

@@ -93,6 +93,27 @@
       <section class="analysis-section" aria-labelledby="savings-analysis-heading">
         <h2 id="savings-analysis-heading">💰 Your savings</h2>
         <p id="savings-analysis" class="analysis-summary"></p>
+        <div id="savings-total" class="savings-total" hidden>
+          <span id="savings-total-amount" class="savings-total-amount"></span>
+          <span>you could save by switching</span>
+        </div>
+        <label id="savings-sort-field" class="preference-field savings-sort" for="savings-sort" hidden>
+          Sort by
+          <select id="savings-sort">
+            <option value="oldest">Oldest saved first</option>
+            <option value="newest">Newest saved first</option>
+            <option value="biggest">Biggest saving first</option>
+          </select>
+        </label>
+        <ol id="savings-rows" class="savings-rows"></ol>
+        <div id="savings-skipped" class="savings-skipped" hidden>
+          <h3>Not included yet</h3>
+          <ul id="savings-skipped-list" class="savings-skipped-list"></ul>
+        </div>
+        <p id="savings-ignored" class="hint" hidden>
+          <span id="savings-ignored-text"></span>
+          <button id="savings-unignore" class="secondary" type="button">Show again</button>
+        </p>
         <p class="hint">
           Savings compare a saved shade's price with what you typed in "What did you pay for it?" on the
           Makeup tab before saving it. Prices are from 2018 data, so check today's price.

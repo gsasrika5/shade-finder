@@ -34,11 +34,33 @@ function cleanSavedShade(saved) {
   if (Number.isFinite(saved.paidPrice) && saved.paidPrice > 0 && saved.paidPrice <= MAX_PAID_PRICE) {
     shade.paidPrice = Math.round(saved.paidPrice * 100) / 100;
   }
+  if (saved.ignoreSavings === true) {
+    shade.ignoreSavings = true;
+  }
   return shade;
 }
 
 // Browser storage can be blocked (for example in private windows); the app
 // then still works, it just won't remember saved shades.
+// Sets what the user paid for their own product on a shade already saved,
+// for shades saved before a price was typed. A price that isn't believable
+// is dropped, the same as when saving. Returns a new list.
+export function setPaidPrice(savedShades, productId, paidPrice) {
+  return savedShades.map((shade) => (shade.id === productId ? cleanSavedShade({ ...shade, paidPrice }) : shade));
+}
+
+// Marks a saved shade as left out of the Analysis tab's savings (or brings it
+// back). It stays saved either way. Returns a new list.
+export function setIgnoreSavings(savedShades, productId, ignore) {
+  return savedShades.map((shade) => {
+    if (shade.id !== productId) {
+      return shade;
+    }
+    const { ignoreSavings, ...rest } = shade;
+    return ignore ? { ...rest, ignoreSavings: true } : rest;
+  });
+}
+
 export function loadSavedShades() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED_SHADES_STORAGE) ?? "[]");

@@ -12,7 +12,7 @@ const toggleButton = document.getElementById("menu-toggle");
 const closeButton = document.getElementById("menu-close");
 const backdrop = document.getElementById("menu-backdrop");
 
-// "Hi, Sasrika!" under the app's name, or nothing until a name is set.
+// "Hi, Alex!" under the app's name, or nothing until a name is set.
 const greeting = document.createElement("p");
 greeting.className = "side-menu-greeting";
 const title = menu.querySelector(".side-menu-title");
