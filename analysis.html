@@ -41,6 +41,21 @@
     </header>
 
     <main>
+      <section class="analysis-section" aria-labelledby="palette-heading">
+        <h2 id="palette-heading">💋 Your looks &amp; colors</h2>
+        <p class="hint">
+          Tap the looks you're going for and the colors you think suit you. Lipsticks and blushes in these
+          colors get a "✨ In your palette" label on the Makeup tab. Saved on this device.
+        </p>
+        <h3>Looks</h3>
+        <div id="look-choices" class="chip-choices" role="group" aria-label="Looks"></div>
+        <h3>Colors</h3>
+        <div id="color-choices" class="chip-choices" role="group" aria-label="Colors"></div>
+        <p id="palette-summary" class="analysis-summary" role="status"></p>
+        <p id="palette-saved-fit" class="hint"></p>
+        <div id="palette-picks" class="palette-picks"></div>
+      </section>
+
       <section class="analysis-section" aria-labelledby="skincare-analysis-heading">
         <h2 id="skincare-analysis-heading">🧴 Your skincare</h2>
         <p id="skincare-analysis-empty" class="empty" hidden>

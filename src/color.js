@@ -138,6 +138,11 @@ export function looksLikePackaging(rgb) {
   return PACKAGING_COLORS.includes(colorName(rgb));
 }
 
+// The typical shade for a color name, like "#5e1a33" for "berry", or null.
+export function typicalHex(name) {
+  return namedShades.find((shade) => shade.name === name)?.hex ?? null;
+}
+
 export function colorName(rgb) {
   let closest = namedShades[0];
   let closestDistance = Infinity;

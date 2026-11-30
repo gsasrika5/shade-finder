@@ -16,6 +16,7 @@ import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences 
 import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
 import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
 import { setUpMakeupBarcode } from "./makeup-barcode.js";
+import { loadPalette, paletteMatch } from "./palette.js";
 import { ingredientsCheck } from "./makeup-ingredients.js";
 import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js";
 import { products } from "./products.js";
@@ -64,6 +65,8 @@ const brandInput = document.getElementById("brand-input");
 const paidPriceInput = document.getElementById("paid-price-input");
 const maxPriceInput = document.getElementById("pref-max-price");
 const resultsHeading = document.getElementById("results-heading");
+// The looks and colors picked on the Analysis tab.
+const palette = loadPalette();
 const hiddenStatus = document.getElementById("hidden-status");
 const hiddenProductsPanel = document.getElementById("hidden-products");
 const hiddenSummary = document.getElementById("hidden-summary");
@@ -488,6 +491,13 @@ function renderResults() {
     const tags = productTags(product);
     if (tags) {
       item.querySelector(".product-meta").after(tags);
+    }
+    const paletteFamily = paletteMatch(product, palette);
+    if (paletteFamily) {
+      const paletteLabel = document.createElement("p");
+      paletteLabel.className = "palette-label";
+      paletteLabel.textContent = `✨ In your palette (${paletteFamily})`;
+      item.querySelector(".product-brand").before(paletteLabel);
     }
     if (product.fits) {
       item.classList.add("product-fits");

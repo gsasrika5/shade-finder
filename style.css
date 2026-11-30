@@ -1353,6 +1353,11 @@ details.ai-key {
   font-weight: 600;
 }
 
+/* "display: grid" would otherwise show the name box even when it's hidden. */
+.label-editor label[hidden] {
+  display: none;
+}
+
 .label-editor textarea,
 .label-editor input {
   font: inherit;
@@ -1485,6 +1490,66 @@ details.ai-key {
 
 .analysis-none {
   color: var(--muted);
+}
+
+.chip-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip.picked {
+  border-color: var(--accent);
+  background: #fbe3ea;
+  font-weight: 700;
+}
+
+.chip-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.palette-pick-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.palette-pick-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.palette-swatch.small {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.product-info .palette-label {
+  color: #8a3ab0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 4px;
 }
 
 .shade-palette {
@@ -1644,6 +1709,10 @@ body.menu-open {
 
 .makeup-barcode .lookup-or {
   margin: 0;
+}
+
+.makeup-label-slot {
+  width: 100%;
 }
 
 .makeup-barcode-result:empty {

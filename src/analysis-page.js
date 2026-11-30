@@ -2,6 +2,10 @@
 import { skincareAnalysis, savingsAnalysis, shadeAnalysis } from "./analysis.js";
 import { loadAvoidList } from "./avoid-list.js";
 import { loadMyProducts } from "./my-products.js";
+import { typicalHex } from "./color.js";
+import { isHidden, loadHiddenProducts } from "./hidden-products.js";
+import { COLOR_FAMILIES, LOOKS, loadPalette, paletteColors, paletteMatch, palettePicks, savePalette } from "./palette.js";
+import { priceText } from "./product-details.js";
 import { products } from "./products.js";
 import { loadSavedShades } from "./saved-shades.js";
 
@@ -100,6 +104,89 @@ function renderSavings() {
   }
 }
 
+let palette = loadPalette();
+
+// A tap-to-pick button that shows whether it's picked.
+function chip(label, picked, onToggle, swatchHex = null) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = picked ? "chip picked" : "chip";
+  button.setAttribute("aria-pressed", String(picked));
+  if (swatchHex) {
+    const dot = document.createElement("span");
+    dot.className = "chip-swatch";
+    dot.style.background = swatchHex;
+    dot.setAttribute("aria-hidden", "true");
+    button.append(dot);
+  }
+  button.append(label);
+  button.addEventListener("click", onToggle);
+  return button;
+}
+
+function toggle(list, item) {
+  return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
+}
+
+function updatePalette(changed) {
+  palette = changed;
+  savePalette(palette);
+  renderPalette();
+}
+
+function pickCard(product) {
+  const item = document.createElement("li");
+  const swatch = document.createElement("span");
+  swatch.className = "palette-swatch small";
+  swatch.style.background = product.shadeHex;
+  swatch.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.textContent = `${product.brand} ${product.name} · ${priceText(product)}`;
+  item.append(swatch, text);
+  return item;
+}
+
+function renderPalette() {
+  $("look-choices").replaceChildren(
+    ...LOOKS.map((look) =>
+      chip(look.label, palette.looks.includes(look.id), () => updatePalette({ ...palette, looks: toggle(palette.looks, look.id) })),
+    ),
+  );
+  $("color-choices").replaceChildren(
+    ...COLOR_FAMILIES.map((color) =>
+      chip(color, palette.colors.includes(color), () => updatePalette({ ...palette, colors: toggle(palette.colors, color) }), typicalHex(color)),
+    ),
+  );
+  const colors = paletteColors(palette);
+  $("palette-summary").textContent =
+    colors.length === 0 ? "Nothing picked yet." : `Your palette: ${colors.join(", ")}.`;
+
+  const saved = loadSavedShades()
+    .map((shade) => products.find((product) => product.id === shade.id))
+    .filter((product) => product && ["lipstick", "blush"].includes(product.category));
+  const fitting = saved.filter((product) => paletteMatch(product, palette)).length;
+  $("palette-saved-fit").textContent =
+    colors.length === 0 || saved.length === 0
+      ? ""
+      : `${fitting} of your ${saved.length} saved lipsticks and blushes ${fitting === 1 ? "is" : "are"} in your palette.`;
+
+  const hidden = loadHiddenProducts();
+  const picks = palettePicks(palette, products, { isHidden: (product) => isHidden(hidden, product.lineId) });
+  $("palette-picks").replaceChildren(
+    ...picks.map(({ color, products: picked }) => {
+      const group = document.createElement("div");
+      const heading = document.createElement("h3");
+      heading.textContent = `Real ${color} picks, cheapest first`;
+      const list = document.createElement("ul");
+      list.className = "palette-pick-list";
+      list.append(...picked.map(pickCard));
+      group.append(heading, list);
+      return group;
+    }),
+  );
+}
+
+renderPalette();
 renderSkincare();
 renderShades();
 renderSavings();

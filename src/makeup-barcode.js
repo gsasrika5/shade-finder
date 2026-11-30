@@ -2,10 +2,11 @@
 // names the product (and often lists its ingredients); barcodes don't hold
 // colors, so the shade's color comes from the makeup color data when the
 // scanned name includes a shade it knows, like "Soft Matte Lip Cream London".
-import { avoidedIngredients, makeupWarning } from "./avoid-list.js";
+import { makeupWarning } from "./avoid-list.js";
 import { cameraProblem, startScanning } from "./barcode-scanner.js";
+import { labelReader } from "./label-reader.js";
 import { cleanBarcode, lookUpBarcode } from "./online-lookup.js";
-import { avoidBanner, ingredientList } from "./product-details.js";
+import { ingredientCheck, ingredientList } from "./product-details.js";
 
 const unreachable = "Couldn't reach the product database. Check your internet connection and try again.";
 
@@ -52,8 +53,27 @@ export function findScannedShade(scanned, products) {
   return bestScore > 0 ? best : null;
 }
 
-// The scanned product's card: photo, brand, name, and (when the database has
-// them) its ingredients with makeup flags and the user's makeup avoid list.
+// Sorts a product's ingredients by the makeup rule: on the user's makeup avoid
+// list, flagged to watch, or neither. Same shape as checkIngredients gives
+// for skincare, so the same summary can show it.
+function makeupCheck(ingredients, avoidList) {
+  const warning = makeupWarning(avoidList);
+  const avoided = [];
+  const watched = [];
+  for (const ingredient of ingredients) {
+    const flag = warning(ingredient);
+    if (flag?.avoided) {
+      avoided.push(ingredient);
+    } else if (flag) {
+      watched.push({ ingredient, level: flag.level, reason: flag.reason, source: flag.source });
+    }
+  }
+  return { avoided, watched };
+}
+
+// The scanned (or label) product's card: photo, brand, name, and (when there
+// are ingredients) a summary of what to watch up front, with the full list
+// folded below, using the makeup flags and the user's makeup avoid list.
 function scannedCard(product, avoidList) {
   const card = document.createElement("div");
   card.className = "product-card scanned-card";
@@ -75,10 +95,7 @@ function scannedCard(product, avoidList) {
   name.textContent = product.name;
   info.append(brand, name);
   if (product.ingredients?.length) {
-    const banner = avoidBanner(avoidedIngredients(product.ingredients, avoidList));
-    if (banner) {
-      info.append(banner);
-    }
+    info.append(ingredientCheck(makeupCheck(product.ingredients, avoidList)));
     const list = document.createElement("details");
     list.className = "product-ingredients";
     const summary = document.createElement("summary");
@@ -95,11 +112,12 @@ function scannedCard(product, avoidList) {
   return card;
 }
 
-// Wires up the scanner in the Makeup tab. getAvoidList gives the makeup
-// avoid list; onScanned(product, shade) is called with what was found, where
-// shade is the matching color data entry or null. lookUp can be swapped in
-// tests.
-export function setUpMakeupBarcode({ getAvoidList, products, onScanned, lookUp = lookUpBarcode }) {
+// Wires up the scanner, and reading the ingredients label, in the Makeup
+// tab. getAvoidList gives the makeup avoid list; onScanned(product, shade) is
+// called with what a scan found, where shade is the matching color data entry
+// or null. A label has no color, so reading one only shows its ingredients.
+// lookUp and readLabel can be swapped in tests.
+export function setUpMakeupBarcode({ getAvoidList, products, onScanned, lookUp = lookUpBarcode, readLabel }) {
   const scanButton = document.getElementById("makeup-scan-button");
   const camera = document.getElementById("makeup-barcode-camera");
   const video = document.getElementById("makeup-barcode-video");
@@ -143,6 +161,17 @@ export function setUpMakeupBarcode({ getAvoidList, products, onScanned, lookUp =
     result.replaceChildren(scannedCard(product, getAvoidList()));
     onScanned(product, shade);
   }
+
+  const reader = labelReader({
+    ...(readLabel ? { read: readLabel } : {}),
+    onIngredients: (ingredients) => {
+      closeCamera();
+      status.textContent =
+        "Here's what your label lists, with your makeup flags and avoid list. To see matches, add a photo of the makeup above.";
+      result.replaceChildren(scannedCard({ brand: "From your label", name: "Your product", imageUrl: null, ingredients }, getAvoidList()));
+    },
+  });
+  document.getElementById("makeup-label-slot").append(reader);
 
   scanButton.addEventListener("click", async () => {
     scanButton.hidden = true;
