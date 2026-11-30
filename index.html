@@ -160,6 +160,10 @@
         </p>
         <p id="color-guess" class="color-guess" hidden></p>
         <div id="guess-feedback" class="guess-feedback" hidden></div>
+        <div id="palette-note" class="palette-note" hidden>
+          <p id="palette-note-text"></p>
+          <ul id="palette-note-picks" class="palette-pick-list"></ul>
+        </div>
         <p id="color-guess-note" class="hint" hidden>
           This guess is based on the color only. Add an AI key below to identify the exact product.
         </p>
@@ -218,7 +222,12 @@
             Under $
             <input id="pref-max-price" type="number" min="1" step="1" inputmode="numeric" placeholder="any" />
           </label>
-          <p class="hint">Matches under your price move to the top. Your choice is saved on this device.</p>
+          <label class="palette-preference">
+            <input id="pref-palette-first" type="checkbox" />
+            ✨ My palette first
+          </label>
+          <p id="palette-preference-hint" class="hint"></p>
+          <p class="hint">Matches that fit move to the top. Your choices are saved on this device.</p>
         </fieldset>
         <p id="preferences-summary" class="preferences-summary" role="status" hidden></p>
         <p id="hidden-status" class="hidden-status" role="status"></p>

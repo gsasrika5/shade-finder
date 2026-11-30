@@ -2,12 +2,14 @@ import { brandCheckLinks } from "./brand-links.js";
 import { forgetSearch, recallSearch, rememberSearch } from "./current-search.js";
 import {
   averageColor,
+  colorDistance,
   colorName,
   findClosestProducts,
   hexToRgb,
   looksLikePackaging,
   rgbToHex,
   startingSpot,
+  typicalHex,
 } from "./color.js";
 import { renderIdentification } from "./identification-view.js";
 import { identifyProduct, IdentifyError } from "./identify.js";
@@ -16,7 +18,7 @@ import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences 
 import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
 import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
 import { setUpMakeupBarcode } from "./makeup-barcode.js";
-import { loadPalette, paletteMatch } from "./palette.js";
+import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js";
 import { ingredientsCheck } from "./makeup-ingredients.js";
 import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js";
 import { products } from "./products.js";
@@ -64,6 +66,11 @@ const identificationResult = document.getElementById("identification-result");
 const brandInput = document.getElementById("brand-input");
 const paidPriceInput = document.getElementById("paid-price-input");
 const maxPriceInput = document.getElementById("pref-max-price");
+const paletteFirstCheckbox = document.getElementById("pref-palette-first");
+const paletteHint = document.getElementById("palette-preference-hint");
+const paletteNote = document.getElementById("palette-note");
+const paletteNoteText = document.getElementById("palette-note-text");
+const paletteNotePicks = document.getElementById("palette-note-picks");
 const resultsHeading = document.getElementById("results-heading");
 // The looks and colors picked on the Analysis tab.
 const palette = loadPalette();
@@ -271,18 +278,70 @@ function pickShade(x, y, warningFocus = { x, y }) {
   renderResults();
 }
 
-// Without an AI key, guess what the product is from the picked color and the
-// closest match, and say plainly that it's only a guess.
+// The "What matters to you?" choices, with the looks and colors picked on
+// the Analysis tab for "My palette first".
 function currentPreferences() {
   const maxPrice = Number(maxPriceInput.value);
   return {
     // An empty, zero, or negative price means "any price".
     maxPrice: maxPriceInput.value !== "" && maxPrice > 0 ? maxPrice : null,
+    paletteFirst: paletteFirstCheckbox.checked,
+    palette,
   };
 }
 
 function showPreferences(preferences) {
   maxPriceInput.value = preferences.maxPrice ?? "";
+  paletteFirstCheckbox.checked = preferences.paletteFirst;
+  const colors = paletteColors(palette);
+  paletteFirstCheckbox.disabled = colors.length === 0;
+  paletteHint.replaceChildren();
+  const link = document.createElement("a");
+  link.href = "analysis.html";
+  link.textContent = colors.length === 0 ? "Pick your looks and colors" : "Change them";
+  paletteHint.append(
+    colors.length === 0 ? "" : `Your palette: ${colors.join(", ")}. `,
+    link,
+    colors.length === 0 ? " on the Analysis tab to use this." : " on the Analysis tab.",
+  );
+}
+
+// Under the color guess: whether the guessed lipstick or blush fits the
+// user's palette, naming the look it fits, or, when it doesn't, a few real
+// picks of the same type in the palette color closest to it.
+function renderPaletteNote(productType) {
+  const colors = paletteColors(palette);
+  const guessed = colorName(pickedColor);
+  paletteNote.hidden = colors.length === 0 || !PALETTE_CATEGORIES.includes(productType);
+  paletteNotePicks.replaceChildren();
+  if (paletteNote.hidden) {
+    return;
+  }
+  if (colors.includes(guessed)) {
+    const look = LOOKS.find((candidate) => palette.looks.includes(candidate.id) && candidate.colors.includes(guessed));
+    paletteNoteText.textContent = `✨ This ${guessed} ${productType} fits your ${look ? `${look.label} look` : "palette"}.`;
+    return;
+  }
+  const nearest = [...colors].sort(
+    (a, b) => colorDistance(pickedColor, hexToRgb(typicalHex(a))) - colorDistance(pickedColor, hexToRgb(typicalHex(b))),
+  )[0];
+  const picks = palettePicks({ looks: [], colors: [nearest] }, products.filter((product) => product.category === productType), {
+    isHidden: (product) => isHidden(hiddenProducts, product.lineId),
+  })[0].products;
+  paletteNoteText.textContent = `Not in your palette. Here are ${picks.length} ${nearest} ${productType}s that are:`;
+  paletteNotePicks.replaceChildren(
+    ...picks.map((product) => {
+      const item = document.createElement("li");
+      const swatch = document.createElement("span");
+      swatch.className = "palette-swatch small";
+      swatch.style.background = product.shadeHex;
+      swatch.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = `${product.brand} ${product.name} · ${priceText(product)}`;
+      item.append(swatch, text);
+      return item;
+    }),
+  );
 }
 
 // Orders matches by how many checked preferences they meet, keeping
@@ -378,6 +437,7 @@ function renderGuessFeedback(productType) {
 }
 
 function renderColorGuess(matches) {
+  paletteNote.hidden = true;
   const showGuess = pickedColor !== null && currentApiKey() === "";
   colorGuess.hidden = !showGuess;
   colorGuessNote.hidden = !showGuess;
@@ -403,6 +463,7 @@ function renderColorGuess(matches) {
   colorGuess.textContent =
     guessAnswer === "confirmed" ? `✓ Confirmed: a ${description}.` : `I think this might be a ${description}.`;
   renderGuessFeedback(productType);
+  renderPaletteNote(productType);
 }
 
 function renderBrandCheck() {
@@ -651,6 +712,10 @@ sortSelect.addEventListener("change", () => {
 });
 paidPriceInput.addEventListener("input", renderResults);
 maxPriceInput.addEventListener("input", () => {
+  savePreferences(currentPreferences());
+  renderResults();
+});
+paletteFirstCheckbox.addEventListener("change", () => {
   savePreferences(currentPreferences());
   renderResults();
 });

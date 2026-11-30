@@ -1,29 +1,37 @@
 // What the user cares about in a product, and whether a product fits it.
 // Choices are remembered in this browser so they're there next visit.
 //
-// Only a price limit for now: the real makeup data doesn't reliably say
-// whether a product is cruelty-free or vegan, its undertone, or its dyes.
+// A price limit, and "My palette first" for the looks and colors picked on
+// the Analysis tab. The real makeup data doesn't reliably say whether a
+// product is cruelty-free or vegan, its undertone, or its dyes.
+import { PALETTE_CATEGORIES, paletteColors, paletteMatch } from "./palette.js";
+
 const PREFERENCES_STORAGE = "shadeFinder.preferences";
 
-export const noPreferences = { maxPrice: null };
+// paletteFirst starts on, so picking looks on the Analysis tab changes the
+// matches without a second step. palette is passed in, not saved here.
+export const noPreferences = { maxPrice: null, paletteFirst: true };
+
+function usesPalette(preferences) {
+  return preferences.paletteFirst && preferences.palette !== undefined && paletteColors(preferences.palette).length > 0;
+}
 
 export function hasPreferences(preferences) {
-  return preferences.maxPrice !== null;
+  return preferences.maxPrice !== null || usesPalette(preferences);
 }
 
 // One true/false per preference that applies to the product. A price limit
-// only applies when the product's price is known in US dollars.
+// only applies when the product's price is known in US dollars; the palette
+// only to lipsticks and blushes.
 function checkedPreferenceResults(product, preferences) {
   const results = [];
   if (preferences.maxPrice !== null && product.price !== null && product.currency === "USD") {
     results.push(product.price <= preferences.maxPrice);
   }
+  if (usesPalette(preferences) && PALETTE_CATEGORIES.includes(product.category)) {
+    results.push(paletteMatch(product, preferences.palette) !== null);
+  }
   return results;
-}
-
-export function fitsPreferences(product, preferences) {
-  const results = checkedPreferenceResults(product, preferences);
-  return results.length > 0 && results.every((met) => met);
 }
 
 // The share of checked preferences the product meets, 0–100, or null when
@@ -44,15 +52,19 @@ export function loadPreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFERENCES_STORAGE) ?? "null");
     const maxPrice = Number(saved?.maxPrice);
-    return { maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null };
+    return {
+      maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null,
+      paletteFirst: saved?.paletteFirst !== false,
+    };
   } catch {
     return { ...noPreferences };
   }
 }
 
-export function savePreferences(preferences) {
+// Saves the choices, leaving out the palette, which the Analysis tab saves.
+export function savePreferences({ maxPrice, paletteFirst }) {
   try {
-    localStorage.setItem(PREFERENCES_STORAGE, JSON.stringify(preferences));
+    localStorage.setItem(PREFERENCES_STORAGE, JSON.stringify({ maxPrice, paletteFirst }));
   } catch {
     // Not remembered, but the choices still apply for this visit.
   }

@@ -1545,6 +1545,32 @@ details.ai-key {
   height: 22px;
 }
 
+.palette-preference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.palette-preference input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.palette-note {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5e9fb;
+  color: #5b2475;
+}
+
+.palette-note p {
+  margin: 0;
+  font-weight: 600;
+}
+
 .product-info .palette-label {
   color: #8a3ab0;
   font-size: 0.8rem;
