@@ -37,10 +37,66 @@
     <header>
       <button id="menu-toggle" class="secondary menu-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu" title="Menu">☰</button>
       <h1>✨ Analysis</h1>
-      <p class="tagline">What your saved skincare and shades have in common, and what switching could save you.</p>
+      <p class="tagline">Recommendations for your skin and your looks, and what your saved skincare and shades have in common.</p>
     </header>
 
     <main>
+      <section class="analysis-section" aria-labelledby="foundation-heading">
+        <h2 id="foundation-heading">✨ Your foundation match</h2>
+        <p class="hint">
+          Tell us your skin tone and undertone, and we'll find real foundations closest to it. Saved on this device.
+        </p>
+        <h3>Your skin tone</h3>
+        <div id="skin-tone-choices" class="chip-choices" role="group" aria-label="Skin tone"></div>
+        <label class="secondary-upload skin-photo-button">
+          <input id="skin-photo-input" type="file" accept="image/*" />
+          📷 Use a photo of your skin
+        </label>
+        <ul class="photo-tips">
+          <li>Take it in daylight, like near a window, with no makeup on that spot.</li>
+          <li>Get close to your cheek, jaw, or inner wrist.</li>
+          <li>A plain white or gray background behind you (or a sheet of paper behind your wrist) can help the colors read truer.</li>
+        </ul>
+        <div id="skin-photo-area" class="skin-photo-area" hidden>
+          <p class="tap-instruction">👆 Tap a clear patch of skin, like your cheek, jaw, or inner wrist.</p>
+          <p id="skin-photo-warning" class="photo-warning" role="status" hidden></p>
+          <p id="skin-not-skin" class="photo-warning" role="status" hidden>
+            <span id="skin-not-skin-text"></span>
+            <button id="skin-use-anyway" class="secondary" type="button">Use it anyway</button>
+          </p>
+          <div class="canvas-wrap">
+            <canvas id="skin-canvas" aria-label="Your skin photo. Tap your skin to read its tone."></canvas>
+            <div id="skin-marker" class="sample-marker" hidden></div>
+          </div>
+        </div>
+        <p id="skin-status" class="hint" role="status"></p>
+        <h3>Your undertone</h3>
+        <div id="undertone-choices" class="chip-choices" role="group" aria-label="Undertone"></div>
+        <p class="hint">
+          Not sure? Look at the veins on your wrist in daylight: mostly green means warm, blue or purple means
+          cool, and a mix means neutral.
+        </p>
+        <p id="foundation-summary" class="analysis-summary" role="status"></p>
+        <ul id="foundation-results" class="results-list"></ul>
+      </section>
+
+      <section class="analysis-section" aria-labelledby="skincare-match-heading">
+        <h2 id="skincare-match-heading">🧴 Your skincare match</h2>
+        <p class="hint">
+          Tell us your skin type and what you'd like to work on, and we'll suggest key ingredients and real products
+          that have them. Saved on this device. General guidance, not medical advice.
+        </p>
+        <h3>Your skin type</h3>
+        <div id="skin-type-choices" class="chip-choices" role="group" aria-label="Skin type"></div>
+        <h3>What you'd like to work on</h3>
+        <div id="concern-choices" class="chip-choices" role="group" aria-label="Skin concerns"></div>
+        <p id="skincare-match-summary" class="analysis-summary" role="status"></p>
+        <ul id="skincare-ingredients" class="ingredient-picks"></ul>
+        <button id="skincare-products-button" class="secondary" type="button" hidden>🔍 Show real products with these</button>
+        <p id="skincare-products-status" class="hint" role="status"></p>
+        <ul id="skincare-products" class="results-list"></ul>
+      </section>
+
       <section class="analysis-section" aria-labelledby="palette-heading">
         <h2 id="palette-heading">💋 Your looks &amp; colors</h2>
         <p class="hint">
@@ -51,6 +107,9 @@
         <div id="look-choices" class="chip-choices" role="group" aria-label="Looks"></div>
         <h3>Colors</h3>
         <div id="color-choices" class="chip-choices" role="group" aria-label="Colors"></div>
+        <h3>Colors that suit you</h3>
+        <p id="suit-hint" class="hint"></p>
+        <div id="suit-choices" class="chip-choices" role="group" aria-label="Colors that suit you"></div>
         <p id="palette-summary" class="analysis-summary" role="status"></p>
         <p id="palette-saved-fit" class="hint"></p>
         <div id="palette-picks" class="palette-picks"></div>
@@ -88,36 +147,6 @@
           <h3>Brands you save most</h3>
           <ul id="shade-brands" class="analysis-bars"></ul>
         </div>
-      </section>
-
-      <section class="analysis-section" aria-labelledby="savings-analysis-heading">
-        <h2 id="savings-analysis-heading">💰 Your savings</h2>
-        <p id="savings-analysis" class="analysis-summary"></p>
-        <div id="savings-total" class="savings-total" hidden>
-          <span id="savings-total-amount" class="savings-total-amount"></span>
-          <span>you could save by switching</span>
-        </div>
-        <label id="savings-sort-field" class="preference-field savings-sort" for="savings-sort" hidden>
-          Sort by
-          <select id="savings-sort">
-            <option value="oldest">Oldest saved first</option>
-            <option value="newest">Newest saved first</option>
-            <option value="biggest">Biggest saving first</option>
-          </select>
-        </label>
-        <ol id="savings-rows" class="savings-rows"></ol>
-        <div id="savings-skipped" class="savings-skipped" hidden>
-          <h3>Not included yet</h3>
-          <ul id="savings-skipped-list" class="savings-skipped-list"></ul>
-        </div>
-        <p id="savings-ignored" class="hint" hidden>
-          <span id="savings-ignored-text"></span>
-          <button id="savings-unignore" class="secondary" type="button">Show again</button>
-        </p>
-        <p class="hint">
-          Savings compare a saved shade's price with what you typed in "What did you pay for it?" on the
-          Makeup tab before saving it. Prices are from 2018 data, so check today's price.
-        </p>
       </section>
     </main>
 

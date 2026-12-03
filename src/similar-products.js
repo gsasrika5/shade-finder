@@ -60,6 +60,12 @@ export function productType(name) {
   return PRODUCT_TYPES.find(({ pattern }) => pattern.test(name))?.type ?? null;
 }
 
+// Whether a product's name says it's skincare for the face: a known kind,
+// and not for another part of the body or makeup.
+export function isFaceSkincare(name) {
+  return !OTHER_USES.test(name) && productType(name) !== null;
+}
+
 // "CeraVe" and "Cerave, L'Oréal" count as the same brand.
 function isSameBrand(first, second) {
   const brands = (product) => product.brand.toLowerCase().split(",").map((brand) => brand.trim());

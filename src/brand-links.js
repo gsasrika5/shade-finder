@@ -3,7 +3,7 @@
 // Most of these sites have no search link of their own, so each link is a
 // Google search limited to that site.
 
-function googleSearch(query) {
+export function googleSearch(query) {
   return `https://www.google.com/search?${new URLSearchParams({ q: query })}`;
 }
 

@@ -6,7 +6,7 @@ const LEVEL_ORDER = ["restricted", "irritant", "debated"];
 
 // A link to where a flag's reason comes from, opening in a new tab so the
 // app keeps its place.
-function sourceLink(source) {
+export function sourceLink(source) {
   const link = document.createElement("a");
   link.className = "flag-source";
   link.href = source.url;

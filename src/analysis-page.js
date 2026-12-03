@@ -1,14 +1,45 @@
 // The Analysis page: draws the three cards from what's saved on this device.
-import { orderSavings, SAVINGS_ORDERS, skincareAnalysis, savingsAnalysis, shadeAnalysis } from "./analysis.js";
+import { shadeAnalysis, skincareAnalysis } from "./analysis.js";
 import { loadAvoidList } from "./avoid-list.js";
-import { loadMyProducts } from "./my-products.js";
-import { typicalHex } from "./color.js";
+import {
+  addToMyProducts,
+  isInMyProducts,
+  loadMyProducts,
+  MAX_MY_PRODUCTS,
+  removeFromMyProducts,
+  saveMyProducts,
+} from "./my-products.js";
+import { realProductCard } from "./real-product-card.js";
+import {
+  CONCERNS,
+  findSkincareForYou,
+  loadSkincareProfile,
+  productCheckFor,
+  recommendIngredients,
+  saveSkincareProfile,
+  SKIN_TYPES,
+} from "./skincare-finder.js";
+import { averageColor, colorName, hexToRgb, rgbToHex, typicalHex } from "./color.js";
+import { photoProblem } from "./photo-quality.js";
+import { findFoundations, loadSkin, looksLikeSkin, nearestSkinTone, saveSkin, SKIN_TONES, UNDERTONES } from "./foundation-finder.js";
 import { isHidden, loadHiddenProducts } from "./hidden-products.js";
-import { COLOR_FAMILIES, LOOKS, loadPalette, paletteColors, paletteMatch, palettePicks, savePalette } from "./palette.js";
-import { priceText } from "./product-details.js";
+import {
+  COLOR_FAMILIES,
+  colorsThatSuit,
+  LOOKS,
+  loadPalette,
+  paletteColors,
+  paletteMatch,
+  palettePicks,
+  savePalette,
+  skinDepth,
+  suitsSources,
+} from "./palette.js";
+import { priceText, sourceLink } from "./product-details.js";
 import { products } from "./products.js";
-import { loadSavedShades, setIgnoreSavings, setPaidPrice, storeSavedShades } from "./saved-shades.js";
-import { parsePaidPrice } from "./savings.js";
+import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
+import { showSavedCount } from "./side-menu.js";
+import { splitSwatch } from "./swatch.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -90,146 +121,346 @@ function renderShades() {
   fillBars($("shade-brands"), result.brands, result.shadeCount, "");
 }
 
-// One labeled number in a savings row, like "You paid / $30".
-function figure(label, value, className = "") {
-  const cell = document.createElement("div");
-  cell.className = `savings-figure ${className}`.trim();
-  const labelText = document.createElement("span");
-  labelText.className = "savings-figure-label";
-  labelText.textContent = label;
-  const valueText = document.createElement("span");
-  valueText.className = "savings-figure-value";
-  valueText.textContent = value;
-  cell.append(labelText, valueText);
-  return cell;
+let skin = loadSkin();
+
+function updateSkin(changed) {
+  skin = changed;
+  saveSkin(skin);
+  renderFoundationFinder();
+  renderPalette();
 }
 
-function savingsRow(row) {
+const skinCanvas = $("skin-canvas");
+const skinContext = skinCanvas.getContext("2d", { willReadFrequently: true });
+let skinPhotoSize = null;
+const MAX_SKIN_PHOTO_WIDTH = 600;
+
+// A color read that doesn't look like skin, kept until the user taps
+// "Use it anyway" or reads another spot.
+let notSkinColor = null;
+
+// Reads the skin tone around a spot on the photo: a wide area for the first
+// read from the middle, a small one for a tap, so a tap reads just that patch.
+// Warns, like the Makeup tab, when the light makes the color hard to read. A
+// color that can't be skin (a shirt, a wall, very dark hair) doesn't replace
+// the tone; a note says so, with "Use it anyway" in case it really is skin.
+function readSkinAt(x, y, radius) {
+  const imageData = skinContext.getImageData(0, 0, skinCanvas.width, skinCanvas.height);
+  const rgb = averageColor(imageData, x, y, radius);
+  const marker = $("skin-marker");
+  marker.style.left = `${(x / skinCanvas.width) * 100}%`;
+  marker.style.top = `${(y / skinCanvas.height) * 100}%`;
+  marker.hidden = false;
+  const problem = photoProblem(imageData, skinPhotoSize.width, skinPhotoSize.height, { x, y });
+  $("skin-photo-warning").hidden = problem === null;
+  $("skin-photo-warning").textContent = problem ?? "";
+  if (!looksLikeSkin(rgb)) {
+    notSkinColor = rgbToHex(rgb);
+    $("skin-not-skin").hidden = false;
+    $("skin-not-skin-text").textContent = skin.toneHex
+      ? "That spot doesn't look like skin, so your tone didn't change. Tap a clear patch of your cheek, jaw, or wrist. "
+      : "That spot doesn't look like skin. Tap a clear patch of your cheek, jaw, or wrist, or pick the closest tone above. ";
+    return;
+  }
+  notSkinColor = null;
+  $("skin-not-skin").hidden = true;
+  updateSkin({ ...skin, toneHex: rgbToHex(rgb), fromPhoto: true });
+}
+
+$("skin-use-anyway").addEventListener("click", () => {
+  if (notSkinColor) {
+    $("skin-not-skin").hidden = true;
+    updateSkin({ ...skin, toneHex: notSkinColor, fromPhoto: true });
+    notSkinColor = null;
+  }
+});
+
+// Shows the photo the user picked, reads it from the middle to start, and
+// lets them tap their skin to read a better spot.
+async function readSkinPhoto(file) {
+  if (!file?.type.startsWith("image/")) {
+    $("skin-status").textContent = "That file isn't a photo. Choose a JPG, PNG, or HEIC picture.";
+    return;
+  }
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    $("skin-status").textContent = "Couldn't open that photo. Try another one, or tap the closest skin tone above.";
+    return;
+  }
+  const scale = Math.min(1, MAX_SKIN_PHOTO_WIDTH / bitmap.width);
+  skinCanvas.width = Math.round(bitmap.width * scale);
+  skinCanvas.height = Math.round(bitmap.height * scale);
+  skinContext.drawImage(bitmap, 0, 0, skinCanvas.width, skinCanvas.height);
+  skinPhotoSize = { width: bitmap.width, height: bitmap.height };
+  $("skin-photo-area").hidden = false;
+  const shortSide = Math.min(skinCanvas.width, skinCanvas.height);
+  readSkinAt(Math.floor(skinCanvas.width / 2), Math.floor(skinCanvas.height / 2), Math.floor(shortSide / 5));
+}
+
+skinCanvas.addEventListener("click", (event) => {
+  const rect = skinCanvas.getBoundingClientRect();
+  const x = Math.floor(((event.clientX - rect.left) / rect.width) * skinCanvas.width);
+  const y = Math.floor(((event.clientY - rect.top) / rect.height) * skinCanvas.height);
+  readSkinAt(x, y, Math.max(4, Math.floor(Math.min(skinCanvas.width, skinCanvas.height) / 25)));
+});
+
+// One foundation result: your skin next to the shade, its undertone when the
+// name says it, brand, name, price, match, and Save.
+function foundationCard(product) {
   const item = document.createElement("li");
-  item.className = "savings-row";
-  const title = document.createElement("p");
-  title.className = "savings-row-title";
-  const swatch = document.createElement("span");
-  swatch.className = "palette-swatch small";
-  swatch.style.background = row.shadeHex;
-  swatch.setAttribute("aria-hidden", "true");
-  const name = document.createElement("span");
-  name.textContent = `${row.brand} ${row.name}`;
-  title.append(swatch, name);
-  const saves = row.difference > 0;
-  const figures = document.createElement("div");
-  figures.className = "savings-figures";
-  figures.append(
-    figure("You paid", dollars(row.paid)),
-    figure("This one", dollars(row.price)),
-    figure(saves ? "You save" : "Costs", saves ? dollars(row.difference) : row.difference === 0 ? "Same" : `${dollars(-row.difference)} more`, saves ? "saves" : "costs-more"),
+  item.className = "product-card";
+  item.append(
+    splitSwatch(skin.toneHex, product.shadeHex, `Your skin next to ${product.name}`, { className: "product-image", withLabels: true }),
   );
-  item.append(title, figures);
+  const info = document.createElement("div");
+  info.className = "product-info";
+  if (product.undertone) {
+    const label = document.createElement("p");
+    label.className = product.undertoneMatch ? "palette-label" : "hint undertone-note";
+    label.textContent = product.undertoneMatch ? `✨ Matches your ${product.undertone} undertone` : `Labeled ${product.undertone}`;
+    info.append(label);
+  }
+  const brand = document.createElement("p");
+  brand.className = "product-brand";
+  brand.textContent = product.brand;
+  const name = document.createElement("p");
+  name.className = "product-name";
+  name.textContent = product.name;
+  const meta = document.createElement("p");
+  meta.className = "product-meta";
+  meta.textContent = `${priceText(product)} · ${product.match}% match`;
+  const saved = isSaved(loadSavedShades(), product.id);
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = saved ? "save-button saved" : "save-button";
+  save.textContent = saved ? "♥ Saved" : "♡ Save";
+  save.setAttribute("aria-pressed", String(saved));
+  save.setAttribute("aria-label", `${saved ? "Remove" : "Save"} ${product.name} by ${product.brand}`);
+  save.addEventListener("click", () => {
+    const shades = toggleSavedShade(loadSavedShades(), product.id, { yourColor: skin.toneHex, match: product.match });
+    storeSavedShades(shades);
+    showSavedCount(shades.length);
+    renderFoundationFinder();
+  });
+  info.append(brand, name, meta, save);
+  item.append(info);
   return item;
 }
 
-const SAVINGS_ORDER_STORAGE = "shadeFinder.savingsOrder";
-
-// The savings sort choice, remembered on this device. Storage can be
-// blocked; then it starts as Oldest saved first and isn't remembered.
-function loadSavingsOrder() {
-  try {
-    const saved = localStorage.getItem(SAVINGS_ORDER_STORAGE);
-    return SAVINGS_ORDERS.includes(saved) ? saved : "oldest";
-  } catch {
-    return "oldest";
+function renderFoundationFinder() {
+  $("skin-tone-choices").replaceChildren(
+    ...SKIN_TONES.map((tone) =>
+      chip(tone.name, !skin.fromPhoto && skin.toneHex === tone.hex, () => {
+        $("skin-photo-area").hidden = true;
+        notSkinColor = null;
+        updateSkin({ ...skin, toneHex: tone.hex, fromPhoto: false });
+      }, tone.hex),
+    ),
+  );
+  $("undertone-choices").replaceChildren(
+    ...[...UNDERTONES, null].map((undertone) =>
+      chip(undertone === null ? "Not sure" : undertone[0].toUpperCase() + undertone.slice(1), skin.undertone === undertone, () =>
+        updateSkin({ ...skin, undertone }),
+      ),
+    ),
+  );
+  const status = $("skin-status");
+  status.replaceChildren();
+  if (skin.toneHex && skin.fromPhoto) {
+    const dot = document.createElement("span");
+    dot.className = "chip-swatch";
+    dot.style.background = skin.toneHex;
+    dot.setAttribute("aria-hidden", "true");
+    status.append(dot, ` From your photo: closest to ${nearestSkinTone(hexToRgb(skin.toneHex)).name.toLowerCase()}. Not right? Tap another patch of skin, or the closest tone above.`);
   }
+  if (!skin.toneHex) {
+    $("foundation-summary").textContent = "Pick your skin tone or use a photo to see foundations that match.";
+    $("foundation-results").replaceChildren();
+    return;
+  }
+  const hidden = loadHiddenProducts();
+  const results = findFoundations(hexToRgb(skin.toneHex), skin.undertone, products, {
+    isHidden: (product) => isHidden(hidden, product.lineId),
+  });
+  const matching = results.filter((product) => product.undertoneMatch).length;
+  $("foundation-summary").textContent =
+    results.length === 0
+      ? `No close foundations for this ${colorName(hexToRgb(skin.toneHex))} tone in the data yet. Try the next tone over.`
+      : skin.undertone === null
+        ? `${results.length} real foundations closest to your skin tone. Pick your undertone to put the best fits first.`
+        : `${results.length} real foundations closest to your skin tone; ${matching} say they're for a ${skin.undertone} undertone. Only some shade names say.`;
+  $("foundation-results").replaceChildren(...results.map(foundationCard));
 }
 
-function saveSavingsOrder(order) {
-  try {
-    localStorage.setItem(SAVINGS_ORDER_STORAGE, order);
-  } catch {
-    // Not remembered, but the order still applies for this visit.
-  }
+$("skin-photo-input").addEventListener("change", (event) => {
+  readSkinPhoto(event.target.files[0]);
+  event.target.value = "";
+});
+
+let skincareProfile = loadSkincareProfile();
+
+// Counts searches, so an answer to an older choice that arrives late is ignored.
+let skincareSearch = 0;
+
+function updateSkincareProfile(changed) {
+  skincareProfile = changed;
+  saveSkincareProfile(skincareProfile);
+  skincareSearch += 1;
+  $("skincare-products").replaceChildren();
+  $("skincare-products-status").textContent = "";
+  renderSkincareMatch();
 }
 
-// "Ignore" on a left-out shade, for one the user doesn't want in savings.
-function ignoreButton(skipped, name) {
+const skinTypeLabel = (id) => SKIN_TYPES.find((type) => type.id === id).label.toLowerCase();
+
+// One recommended ingredient: what it helps with, why, and how it suits the
+// user's skin type.
+function ingredientPick(ingredient) {
+  const item = document.createElement("li");
+  item.className = "ingredient-pick";
+  const name = document.createElement("span");
+  name.className = "ingredient-pick-name";
+  name.textContent = ingredient.name;
+  const forConcerns = document.createElement("span");
+  forConcerns.className = "hint";
+  forConcerns.textContent = `For ${ingredient.forConcerns.join(", ").toLowerCase()}`;
+  const why = document.createElement("span");
+  why.append(`${ingredient.why} `, ...withSpaces(ingredient.sources.map(sourceLink)));
+  item.append(name, forConcerns, why);
+  if (ingredient.fit === "suits") {
+    const fit = document.createElement("span");
+    fit.className = "ingredient-pick-fit";
+    fit.textContent = `✨ A good fit for ${skinTypeLabel(skincareProfile.skinType)} skin`;
+    item.append(fit);
+  } else if (ingredient.fit === "caution") {
+    const caution = document.createElement("span");
+    caution.className = "ingredient-pick-caution";
+    caution.append(`⚠️ For ${skinTypeLabel(skincareProfile.skinType)} skin: ${ingredient.note} `, sourceLink(ingredient.noteSource));
+    item.append(caution);
+  }
+  return item;
+}
+
+// Links with a space between each, to append after a sentence.
+function withSpaces(links) {
+  return links.flatMap((link, index) => (index === 0 ? [link] : [" ", link]));
+}
+
+// Save to My products, the same as on the Skincare tab.
+function mySaveButton(product) {
+  const saved = isInMyProducts(loadMyProducts(), product);
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "secondary skipped-ignore";
-  button.textContent = "Ignore";
-  button.setAttribute("aria-label", `Ignore ${name} in savings`);
+  button.className = saved ? "save-button saved" : "save-button";
+  button.textContent = saved ? "♥ Saved to My products" : "♡ Save to My products";
+  button.setAttribute("aria-pressed", String(saved));
   button.addEventListener("click", () => {
-    storeSavedShades(setIgnoreSavings(loadSavedShades(), skipped.id, true));
-    renderSavings();
+    const status = $("skincare-products-status");
+    const myProducts = loadMyProducts();
+    if (isInMyProducts(myProducts, product)) {
+      saveMyProducts(removeFromMyProducts(myProducts, product));
+      status.textContent = `Removed ${product.name} from My products.`;
+    } else {
+      const added = addToMyProducts(myProducts, product);
+      if (added === null) {
+        status.textContent = `My products is full (${MAX_MY_PRODUCTS}). Remove one on the My products page to save another.`;
+        return;
+      }
+      saveMyProducts(added);
+      const link = document.createElement("a");
+      link.href = "my-products.html";
+      link.textContent = "See My products";
+      status.replaceChildren(`Saved ${product.name} to My products. `, link);
+    }
+    button.replaceWith(mySaveButton(product));
   });
   return button;
 }
 
-// A saved shade savings had to leave out, with why and an Ignore button. One
-// saved without what the user paid gets a box to add it now.
-function skippedItem(skipped) {
-  const item = document.createElement("li");
-  const name = `${skipped.brand} ${skipped.name}`;
-  if (skipped.reason === "no-dollar-price") {
-    item.append(`${name}: its price isn't listed in dollars, so it can't be compared. `, ignoreButton(skipped, name));
-    return item;
+// A real product's card, with which recommended ingredients it has and
+// whether it passes the skin type's check.
+function skincareMatchCard(product) {
+  const actions = document.createElement("div");
+  actions.className = "online-card-actions";
+  if (product.skinTypeFit) {
+    const fit = document.createElement("p");
+    fit.className = "ingredient-pick-fit";
+    fit.textContent = `✨ ${product.skinTypeFit}`;
+    actions.append(fit);
   }
-  const form = document.createElement("form");
-  form.className = "skipped-paid-form";
-  // The app's own message, since some phones don't show the browser's.
-  form.noValidate = true;
-  const label = document.createElement("label");
-  label.textContent = `${name} was saved without what you paid. What did you pay? $`;
-  const input = document.createElement("input");
-  input.type = "number";
-  input.min = "1";
-  input.step = "0.01";
-  input.inputMode = "decimal";
-  input.placeholder = "e.g. 30";
-  input.setAttribute("aria-label", `What you paid, to compare with ${name}`);
-  label.append(input);
-  const add = document.createElement("button");
-  add.type = "submit";
-  add.className = "secondary";
-  add.textContent = "Add";
-  const problem = document.createElement("p");
-  problem.className = "hint";
-  problem.setAttribute("role", "status");
-  form.append(label, add, ignoreButton(skipped, name), problem);
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const paid = parsePaidPrice(input.value);
-    if (paid === null) {
-      problem.textContent = "Type a price above $0, like 30.";
-      return;
-    }
-    storeSavedShades(setPaidPrice(loadSavedShades(), skipped.id, paid));
-    renderSavings();
-  });
-  item.append(form);
-  return item;
+  const helps = document.createElement("p");
+  helps.className = "hint";
+  helps.textContent = `Has ${product.helps.join(", ").toLowerCase()}`;
+  actions.append(helps, mySaveButton(product));
+  return realProductCard(product, loadAvoidList(), actions);
 }
 
-function renderSavings() {
-  const result = savingsAnalysis(loadSavedShades(), products);
-  const text = $("savings-analysis");
-  $("savings-total").hidden = result.cheaperCount === 0;
-  $("savings-total-amount").textContent = dollars(result.totalSaved);
-  // Sorting only helps with two or more rows.
-  $("savings-sort-field").hidden = result.rows.length < 2;
-  $("savings-rows").replaceChildren(...orderSavings(result.rows, $("savings-sort").value).map(savingsRow));
-  $("savings-skipped").hidden = result.skipped.length === 0;
-  $("savings-skipped-list").replaceChildren(...result.skipped.map(skippedItem));
-  const ignored = result.ignoredIds.length;
-  $("savings-ignored").hidden = ignored === 0;
-  $("savings-ignored-text").textContent = `🙈 ${plural(ignored, "saved shade")} ignored here.`;
-  if (result.rows.length === 0) {
-    text.textContent =
-      "Nothing to compare yet. On the Makeup tab, type what you paid in \"What did you pay for it?\", then tap ♡ Save on a cheaper match.";
-  } else if (result.cheaperCount === 0) {
-    text.textContent = `None of the ${plural(result.rows.length, "shade")} you saved with a price cost less than what you paid.`;
-  } else {
-    text.textContent = "";
+async function showSkincareProducts() {
+  const search = ++skincareSearch;
+  const button = $("skincare-products-button");
+  const status = $("skincare-products-status");
+  button.disabled = true;
+  status.textContent = "Looking for real products with these ingredients…";
+  $("skincare-products").replaceChildren();
+  try {
+    const { products: found } = await findSkincareForYou(skincareProfile.skinType, skincareProfile.concerns);
+    if (search !== skincareSearch) {
+      return;
+    }
+    const fitting = found.filter((product) => product.skinTypeFit).length;
+    const check = productCheckFor(skincareProfile.skinType);
+    if (found.length === 0) {
+      status.textContent = "No real products with these ingredients turned up. Try another concern.";
+    } else if (check && fitting > 0) {
+      status.replaceChildren(
+        `${found.length} real products from Open Beauty Facts. The ${fitting} marked ✨ ${check.label.toLowerCase()} come first, as dermatologists suggest for ${skinTypeLabel(skincareProfile.skinType)} skin. `,
+        sourceLink(check.source),
+        " Prices aren't listed there.",
+      );
+    } else {
+      status.textContent = `${found.length} real products from Open Beauty Facts. Prices aren't listed there.`;
+    }
+    $("skincare-products").replaceChildren(...found.map(skincareMatchCard));
+  } catch {
+    if (search === skincareSearch) {
+      status.textContent = "Couldn't reach the product database. Check your internet connection and try again.";
+    }
+  } finally {
+    if (search === skincareSearch) {
+      button.disabled = false;
+    }
   }
-  text.hidden = text.textContent === "";
+}
+
+$("skincare-products-button").addEventListener("click", showSkincareProducts);
+
+function renderSkincareMatch() {
+  const { skinType, concerns } = skincareProfile;
+  $("skin-type-choices").replaceChildren(
+    ...SKIN_TYPES.map((type) =>
+      chip(type.label, skinType === type.id, () =>
+        updateSkincareProfile({ ...skincareProfile, skinType: skinType === type.id ? null : type.id }),
+      ),
+    ),
+  );
+  $("concern-choices").replaceChildren(
+    ...CONCERNS.map((concern) =>
+      chip(concern.label, concerns.includes(concern.id), () =>
+        updateSkincareProfile({ ...skincareProfile, concerns: toggle(concerns, concern.id) }),
+      ),
+    ),
+  );
+  const ingredients = recommendIngredients(skinType, concerns);
+  $("skincare-ingredients").replaceChildren(...ingredients.map(ingredientPick));
+  $("skincare-products-button").hidden = ingredients.length === 0;
+  $("skincare-match-summary").textContent =
+    concerns.length === 0
+      ? "Pick what you'd like to work on to see the ingredients that help."
+      : skinType === null
+        ? `${ingredients.length} key ingredients for that. Pick your skin type to put the best ones for you first.`
+        : `${ingredients.length} key ingredients for ${skinTypeLabel(skinType)} skin, best fits first.`;
 }
 
 let palette = loadPalette();
@@ -285,6 +516,27 @@ function renderPalette() {
       chip(color, palette.colors.includes(color), () => updatePalette({ ...palette, colors: toggle(palette.colors, color) }), typicalHex(color)),
     ),
   );
+  // Colors for the skin tone and undertone set in the foundation finder; tap
+  // one to add it to (or take it out of) the palette's colors.
+  const suited = colorsThatSuit(skin);
+  const colorSources = suitsSources(skin);
+  if (skin.toneHex === null && skin.undertone === null) {
+    $("suit-hint").textContent = "Set your skin tone and undertone in Your foundation match above to see colors that tend to suit you.";
+  } else {
+    const yourSkin = [skin.undertone && `${skin.undertone} undertone`, skin.toneHex && `${skinDepth(skin.toneHex)} skin`]
+      .filter(Boolean)
+      .join(" and ");
+    $("suit-hint").replaceChildren(
+      `${suited.length === 0 ? "No colors stand out yet" : "Best first"}, from your ${yourSkin}, as beauty guides suggest. Tap one to add it to your colors. A guide, not a rule. `,
+      ...withSpaces(colorSources.map(sourceLink)),
+    );
+  }
+  $("suit-choices").replaceChildren(
+    ...suited.map((color) =>
+      chip(color, palette.colors.includes(color), () => updatePalette({ ...palette, colors: toggle(palette.colors, color) }), typicalHex(color)),
+    ),
+  );
+
   const colors = paletteColors(palette);
   $("palette-summary").textContent =
     colors.length === 0 ? "Nothing picked yet." : `Your palette: ${colors.join(", ")}.`;
@@ -299,35 +551,30 @@ function renderPalette() {
       : `${fitting} of your ${saved.length} saved lipsticks and blushes ${fitting === 1 ? "is" : "are"} in your palette.`;
 
   const hidden = loadHiddenProducts();
-  const picks = palettePicks(palette, products, { isHidden: (product) => isHidden(hidden, product.lineId) });
+  const picks = palettePicks(palette, products, { isHidden: (product) => isHidden(hidden, product.lineId), skin });
   $("palette-picks").replaceChildren(
-    ...picks.map(({ color, products: picked }) => {
+    ...picks.map(({ color, products: picked, suits, closestToSkin }) => {
       const group = document.createElement("div");
       const heading = document.createElement("h3");
-      heading.textContent = `Real ${color} picks, cheapest first`;
+      heading.textContent = `Real ${color} picks, ${closestToSkin ? "closest to your skin" : "cheapest"} first`;
+      group.append(heading);
+      if (suits) {
+        const label = document.createElement("p");
+        label.className = "palette-label";
+        label.append(`✨ ${suits} `, ...withSpaces(colorSources.map(sourceLink)));
+        group.append(label);
+      }
       const list = document.createElement("ul");
       list.className = "palette-pick-list";
       list.append(...picked.map(pickCard));
-      group.append(heading, list);
+      group.append(list);
       return group;
     }),
   );
 }
 
-// Brings every ignored shade back into savings.
-$("savings-unignore").addEventListener("click", () => {
-  const shades = loadSavedShades();
-  storeSavedShades(shades.reduce((list, shade) => setIgnoreSavings(list, shade.id, false), shades));
-  renderSavings();
-});
-
-$("savings-sort").value = loadSavingsOrder();
-$("savings-sort").addEventListener("change", () => {
-  saveSavingsOrder($("savings-sort").value);
-  renderSavings();
-});
-
+renderFoundationFinder();
+renderSkincareMatch();
 renderPalette();
 renderSkincare();
 renderShades();
-renderSavings();

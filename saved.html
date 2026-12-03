@@ -50,6 +50,25 @@
             keep it here.
           </p>
         </div>
+        <div id="saved-savings" class="saved-savings" hidden>
+          <p id="savings-total" class="savings-total" hidden>
+            <span id="savings-total-amount" class="savings-total-amount"></span>
+            <span>💰 you could save by switching</span>
+          </p>
+          <p id="savings-note" class="hint"></p>
+          <p id="savings-ignored" class="hint" hidden>
+            <span id="savings-ignored-text"></span>
+            <button id="savings-unignore" class="secondary" type="button">Count them again</button>
+          </p>
+          <label id="savings-sort-field" class="preference-field savings-sort" for="savings-sort" hidden>
+            Sort by
+            <select id="savings-sort">
+              <option value="oldest">Oldest saved first</option>
+              <option value="newest">Newest saved first</option>
+              <option value="biggest">Biggest saving first</option>
+            </select>
+          </label>
+        </div>
         <ul id="saved-list" class="results-list"></ul>
         <p id="saved-flags-note" class="hint flags-note">
           ⓘ Each flag's reason links to its source (the FDA, EU rules, or research), checked November 2026. 🚫 restricted · ⚠️ irritant or allergen · ⓘ debated. Not

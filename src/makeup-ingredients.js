@@ -3,6 +3,7 @@
 // it's there, shows its ingredients with flags and the user's avoid list. If
 // it isn't, the user can read the list off a photo of the label instead.
 import { avoidedIngredients, makeupWarning } from "./avoid-list.js";
+import { googleSearch } from "./brand-links.js";
 import { labelReader } from "./label-reader.js";
 import { searchProductsOnline } from "./online-lookup.js";
 import { avoidBanner, ingredientList } from "./product-details.js";
@@ -83,15 +84,43 @@ function foundView(result, avoidList) {
   return view;
 }
 
-function answerView(lookup, avoidList) {
+// A web search for this exact product's ingredient list: the brand, the
+// product name in quotes so other products don't crowd it out, and
+// "ingredients". It finds the brand's own page, stores, and ingredient sites.
+export function ingredientsSearchUrl(product) {
+  return googleSearch(`${product.brand.trim()} "${product.productName.trim()}" ingredients`);
+}
+
+// Most makeup isn't on Open Beauty Facts, and someone thinking of buying a
+// match has no label to read, so this offers a search for the list online.
+function notFoundView(product) {
+  const view = document.createElement("div");
+  view.append(
+    message(
+      "ingredients-note",
+      "Open Beauty Facts, the free database this app checks, doesn't have this product's ingredients. Most makeup isn't in it yet.",
+    ),
+  );
+  const link = document.createElement("a");
+  link.className = "link-button find-ingredients-online";
+  link.href = ingredientsSearchUrl(product);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "🔎 Find its ingredients online";
+  link.setAttribute("aria-label", `Find the ingredients of ${product.brand} ${product.productName} online (opens in a new tab)`);
+  view.append(
+    link,
+    message("ingredients-note", "Opens a web search in a new tab. If you have the product, you can also read them off its label below."),
+  );
+  return view;
+}
+
+function answerView(lookup, avoidList, product) {
   if (lookup.status === "found") {
     return foundView(lookup.result, avoidList);
   }
   if (lookup.status === "not-found") {
-    return message(
-      "ingredients-note",
-      "Open Beauty Facts doesn't have this product's ingredients yet. If you have it, read them off its label below.",
-    );
+    return notFoundView(product);
   }
   return message("ingredients-note error", "Couldn't reach Open Beauty Facts. Check your internet and try again.");
 }
@@ -121,7 +150,7 @@ export function ingredientsCheck(product, avoidList, search) {
     // Offered when the database doesn't have it, and also when it does, since
     // the user's own label is the more reliable list.
     reader.hidden = lookup.status === "offline" || lookup.result?.fromLabel === true;
-    answer.replaceChildren(answerView(lookup, avoidList));
+    answer.replaceChildren(answerView(lookup, avoidList, product));
   }
 
   reader.hidden = true;

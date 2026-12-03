@@ -1296,8 +1296,10 @@ details.ai-key {
   align-items: center;
 }
 
-.secondary-upload {
+.secondary-upload,
+.link-button {
   display: inline-block;
+  text-decoration: none;
   padding: 9px 18px;
   border-radius: 999px;
   border: 1px solid var(--accent);
@@ -1571,6 +1573,75 @@ details.ai-key {
   font-weight: 600;
 }
 
+.skin-photo-area {
+  display: grid;
+  gap: 8px;
+}
+
+.skin-photo-area[hidden] {
+  display: none;
+}
+
+.skin-photo-area .tap-instruction {
+  margin: 0;
+}
+
+.skin-photo-button {
+  justify-self: start;
+}
+
+#skin-status .chip-swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Your skincare match: one card per key ingredient, a caution in amber. */
+.ingredient-picks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ingredient-pick {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ingredient-pick-name {
+  font-weight: 700;
+}
+
+.ingredient-pick-fit {
+  color: #8a3ab0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ingredient-pick-caution {
+  color: #8a5a00;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+#skincare-products-button {
+  justify-self: start;
+}
+
+#skincare-products-button[hidden] {
+  display: none;
+}
+
+.product-info .undertone-note {
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
 .product-info .palette-label {
   color: #8a3ab0;
   font-size: 0.8rem;
@@ -1589,19 +1660,6 @@ details.ai-key {
   font-weight: 800;
   color: #1a7f37;
   line-height: 1.1;
-}
-
-.savings-skipped h3 {
-  margin: 8px 0 4px;
-  font-size: 1rem;
-}
-
-.savings-skipped-list {
-  padding-left: 18px;
-  margin: 0;
-  display: grid;
-  gap: 8px;
-  color: var(--muted);
 }
 
 .skipped-paid-form {
@@ -1626,30 +1684,6 @@ details.ai-key {
 
 .savings-sort {
   margin-top: 6px;
-}
-
-.savings-rows {
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-  display: grid;
-  gap: 10px;
-}
-
-.savings-row {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.savings-row-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  margin: 0;
 }
 
 /* Three labeled numbers side by side. */
@@ -1853,4 +1887,33 @@ body.menu-open {
 .makeup-barcode-result {
   width: 100%;
   max-width: 320px;
+}
+
+/* Savings on the Saved shades page: the total at the top and a line on each card. */
+.saved-savings {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.saved-savings p {
+  margin: 0;
+}
+
+.card-savings {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f3faf5;
+  font-size: 0.85rem;
+}
+
+.card-savings .savings-figures {
+  gap: 4px;
+}
+
+.savings-small-button {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
 }
