@@ -44,6 +44,33 @@
     </header>
 
     <main>
+      <section id="routine-section" class="routine-section" aria-labelledby="routine-heading">
+        <h2 id="routine-heading">🌗 Your routine</h2>
+        <p class="hint">
+          Your saved products in the order to use them, morning and night. General guidance, not medical advice.
+        </p>
+        <p id="routine-empty" class="hint" hidden>
+          Save the skincare you use from the <a href="skincare.html">Skincare tab</a> and your routine appears here.
+        </p>
+        <ul id="routine-warnings" class="routine-warnings"></ul>
+        <div class="routine-columns">
+          <div>
+            <h3>☀️ Morning</h3>
+            <ol id="routine-morning" class="routine-steps"></ol>
+          </div>
+          <div>
+            <h3>🌙 Night</h3>
+            <ol id="routine-night" class="routine-steps"></ol>
+          </div>
+        </div>
+        <div id="routine-unsorted-area" hidden>
+          <h3>Not sure where these go</h3>
+          <p class="hint">The name doesn't say what kind of product it is, or it's a mask (not a daily step).</p>
+          <ul id="routine-unsorted" class="routine-steps"></ul>
+        </div>
+        <p id="routine-left-out" class="hint" hidden></p>
+      </section>
+
       <section id="my-products-section" aria-labelledby="my-products-heading">
         <h2 id="my-products-heading">My products (<span id="my-products-count">0</span>)</h2>
         <div id="my-products-empty" class="empty" hidden>

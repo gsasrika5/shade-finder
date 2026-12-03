@@ -1,7 +1,8 @@
 // The My products page: the skincare the user saved from the Skincare tab,
 // each with a note of their own, marked as worked or irritated, and with a
 // Remove button that takes out just that one (with Undo). Above them, "What's irritating my skin?" lists
-// ingredients the irritating products share, to add to the avoid list.
+// ingredients the irritating products share, to add to the avoid list. At the
+// top, "Your routine" puts the saved products in morning and night order.
 import { loadAvoidList, onAvoidListChange, saveAvoidList, validateCustom } from "./avoid-list.js";
 import {
   DEFAULT_SHELF_LIFE,
@@ -24,7 +25,9 @@ import {
   setOpened,
   setReaction,
 } from "./my-products.js";
+import { sourceLink } from "./product-details.js";
 import { realProductCard } from "./real-product-card.js";
+import { buildRoutine } from "./routine.js";
 
 const emptyMessage = document.getElementById("my-products-empty");
 const irritationBox = document.getElementById("irritation-box");
@@ -348,9 +351,65 @@ function renderIrritation() {
   }
 }
 
+// One product in the routine: brand and name, its step, and why it goes
+// there when an ingredient decides it.
+function routineStep({ product, step, reason }) {
+  const item = document.createElement("li");
+  const name = document.createElement("span");
+  name.className = "routine-product";
+  name.textContent = `${product.brand} ${product.name}`;
+  item.append(name);
+  if (step) {
+    const kind = document.createElement("span");
+    kind.className = "hint";
+    kind.textContent = ` · ${step}`;
+    item.append(kind);
+  }
+  if (reason) {
+    const why = document.createElement("p");
+    why.className = "hint routine-reason";
+    why.append(`${reason.text} `, sourceLink(reason.source));
+    item.append(why);
+  }
+  return item;
+}
+
+function renderRoutine() {
+  const { morning, night, unsorted, leftOut, warnings } = buildRoutine(myProducts);
+  const $ = (id) => document.getElementById(id);
+  $("routine-empty").hidden = myProducts.length > 0;
+  $("routine-warnings").replaceChildren(
+    ...warnings.map(({ text, source }) => {
+      const item = document.createElement("li");
+      item.className = "photo-warning";
+      item.append(`⚠️ ${text} `, sourceLink(source));
+      return item;
+    }),
+  );
+  const fill = (list, entries, noneText) => {
+    if (entries.length === 0) {
+      const none = document.createElement("li");
+      none.className = "hint";
+      none.textContent = noneText;
+      list.replaceChildren(none);
+    } else {
+      list.replaceChildren(...entries.map(routineStep));
+    }
+  };
+  fill($("routine-morning"), morning, "Nothing for the morning yet.");
+  fill($("routine-night"), night, "Nothing for the night yet.");
+  $("routine-unsorted-area").hidden = unsorted.length === 0;
+  $("routine-unsorted").replaceChildren(...unsorted.map((product) => routineStep({ product, step: null, reason: null })));
+  $("routine-left-out").hidden = leftOut.length === 0;
+  $("routine-left-out").textContent = `Left out because you marked ${leftOut.length === 1 ? "it" : "them"} "irritated my skin": ${leftOut
+    .map((product) => product.name)
+    .join(", ")}.`;
+}
+
 // With nothing saved, the page says how to save a product, and the
 // irritation finder is hidden since there's nothing to mark.
 function render() {
+  renderRoutine();
   countText.textContent = String(myProducts.length);
   expirySummaryText.textContent = expirySummary(myProducts, todayText());
   expirySummaryText.hidden = expirySummaryText.textContent === "";

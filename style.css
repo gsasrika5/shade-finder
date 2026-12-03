@@ -1595,6 +1595,47 @@ details.ai-key {
   vertical-align: middle;
 }
 
+/* Your routine on My products: morning and night side by side when there's room. */
+.routine-section {
+  display: grid;
+  gap: 10px;
+}
+
+.routine-section h2,
+.routine-section h3,
+.routine-section p {
+  margin: 0;
+}
+
+.routine-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.routine-steps {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+
+.routine-product {
+  font-weight: 600;
+}
+
+.routine-warnings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.routine-reason {
+  font-size: 0.85rem;
+}
+
 /* Your skincare match: one card per key ingredient, a caution in amber. */
 .ingredient-picks {
   list-style: none;
