@@ -871,7 +871,7 @@ function clearCurrentProduct() {
 
 function startOver() {
   const confirmed = window.confirm(
-    "Clear this photo and start over with a new product? Your saved shades and choices will stay.",
+    "Clear this photo and start over with a new product? Your saved makeup and choices will stay.",
   );
   if (confirmed) {
     clearCurrentProduct();

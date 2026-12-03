@@ -199,7 +199,7 @@ function savedCard(shade, product, savings) {
   item.querySelector(".saved-note").after(savingsLine(shade, product, savings));
   item.querySelector(".saved-remove").before(ingredientsCheck(product, avoidList));
   const removeButton = item.querySelector(".saved-remove");
-  removeButton.setAttribute("aria-label", `Remove ${product.name} from saved shades`);
+  removeButton.setAttribute("aria-label", `Remove ${product.name} from Saved makeup`);
   removeButton.addEventListener("click", () => removeShade(product.id));
   return item;
 }

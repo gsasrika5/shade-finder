@@ -66,7 +66,7 @@ function removeButton(product) {
   button.type = "button";
   button.className = "secondary remove-product";
   button.textContent = "Remove";
-  button.setAttribute("aria-label", `Remove ${product.name} from My products`);
+  button.setAttribute("aria-label", `Remove ${product.name} from Saved skincare`);
   button.addEventListener("click", () => {
     // The Undo shows first, so removing the last product doesn't hide the
     // section before it appears.

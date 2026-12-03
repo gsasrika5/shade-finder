@@ -78,7 +78,7 @@ gentleOnly.addEventListener("change", () => saveGentleOnly(gentleOnly.checked));
 
 clearButton.addEventListener("click", () => {
   const sure = window.confirm(
-    "Clear everything Shade Atelier saved on this device? Your saved shades, My products and their notes, " +
+    "Clear everything Shade Atelier saved on this device? Your saved makeup, saved skincare and its notes, " +
       "avoid lists, hidden products, and preferences will be deleted. This can't be undone.",
   );
   if (!sure) {

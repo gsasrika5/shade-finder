@@ -354,25 +354,26 @@ function mySaveButton(product) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = saved ? "save-button saved" : "save-button";
-  button.textContent = saved ? "♥ Saved to My products" : "♡ Save to My products";
+  button.textContent = saved ? "♥ Saved" : "♡ Save";
+  button.setAttribute("aria-label", `${saved ? "Remove" : "Save"} ${product.name} ${saved ? "from" : "to"} Saved skincare`);
   button.setAttribute("aria-pressed", String(saved));
   button.addEventListener("click", () => {
     const status = $("skincare-products-status");
     const myProducts = loadMyProducts();
     if (isInMyProducts(myProducts, product)) {
       saveMyProducts(removeFromMyProducts(myProducts, product));
-      status.textContent = `Removed ${product.name} from My products.`;
+      status.textContent = `Removed ${product.name} from Saved skincare.`;
     } else {
       const added = addToMyProducts(myProducts, product);
       if (added === null) {
-        status.textContent = `My products is full (${MAX_MY_PRODUCTS}). Remove one on the My products page to save another.`;
+        status.textContent = `Saved skincare is full (${MAX_MY_PRODUCTS}). Remove one on the Saved skincare page to save another.`;
         return;
       }
       saveMyProducts(added);
       const link = document.createElement("a");
       link.href = "my-products.html";
-      link.textContent = "See My products";
-      status.replaceChildren(`Saved ${product.name} to My products. `, link);
+      link.textContent = "See Saved skincare";
+      status.replaceChildren(`Saved ${product.name} to Saved skincare. `, link);
     }
     button.replaceWith(mySaveButton(product));
   });
