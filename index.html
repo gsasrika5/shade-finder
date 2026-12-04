@@ -50,7 +50,7 @@
           <li>Each match's <strong>ingredients</strong> when a free database has them, flagged and checked against your avoid list</li>
           <li>Links to check whether a brand is <strong>cruelty-free</strong></li>
           <li>Which matches fit <strong>what matters to you</strong>, like under a price</li>
-          <li>A saved list of your <strong>favorite shades</strong>, kept on your device</li>
+          <li><strong>Saved makeup</strong>: the matches you like, kept on your device</li>
         </ul>
         <details class="how-it-works">
           <summary id="how-heading">How it works</summary>
@@ -60,7 +60,7 @@
               The app guesses which product it is from its color (or, with an AI key, identifies it
               exactly) and finds similar shades from other brands.
             </li>
-            <li>You can also tap right on the product's color to match by shade alone.</li>
+            <li>It starts from the middle of your photo; tap right on the makeup to read a different spot.</li>
           </ol>
         </details>
       </div>
@@ -114,11 +114,7 @@
         <div id="photo-area" hidden>
           <p id="photo-warning" class="photo-warning" role="status" hidden></p>
           <p class="tap-instruction">👆 Tap the makeup itself, not the case, cap, or background.</p>
-          <p class="hint">
-            Tap directly on the product's color, like the lipstick itself or the foundation in the
-            bottle. Don't tap the packaging or the background. You can tap again to try a different
-            spot.
-          </p>
+          <p class="hint">You can tap again to try a different spot.</p>
           <div class="canvas-wrap">
             <canvas id="photo-canvas" aria-label="Your photo. Tap to pick a shade."></canvas>
             <div id="sample-marker" class="sample-marker" hidden></div>
@@ -128,7 +124,7 @@
             <button id="fix-lighting" class="secondary" type="button" aria-pressed="false">⚪ Fix the lighting: tap something white</button>
             <button id="undo-lighting" class="secondary" type="button" hidden>Undo lighting fix</button>
             <p id="lighting-status" class="hint" role="status">
-              Lamps and shade tint colors. With white paper or a napkin in the photo, the app can correct for it.
+              Lamp light and shadows can tint colors. With white paper or a napkin in the photo, the app can correct for it.
             </p>
           </div>
           <div class="picked">
