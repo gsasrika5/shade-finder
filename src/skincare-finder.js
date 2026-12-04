@@ -214,17 +214,24 @@ const CONCERN_INGREDIENTS = {
 // skin, oil-free ones for oily skin, and no alcohol for dry skin.
 const HEAVY_OILS = /shea butter|butyrospermum|mineral oil|paraffinum liquidum|petrolatum|cocos nucifera|coconut oil/i;
 const SKIN_TYPE_PRODUCT_CHECKS = {
-  sensitive: { label: "Fragrance-free", avoid: /\bfragrance\b|\bparfum\b|\baroma\b/i, source: SOURCES.rednessProne },
-  oily: { label: "No heavy oils or butters", avoid: HEAVY_OILS, source: SOURCES.oilySkin },
-  combination: { label: "No heavy oils or butters", avoid: HEAVY_OILS, source: SOURCES.oilySkin },
-  dry: { label: "No drying alcohol", avoid: /^alcohol( denat\.?)?$|^sd alcohol/i, source: SOURCES.dryTips },
+  sensitive: {
+    label: "Fragrance-free",
+    phrase: { one: "is fragrance-free", many: "are fragrance-free" },
+    avoid: /\bfragrance\b|\bparfum\b|\baroma\b/i,
+    source: SOURCES.rednessProne,
+  },
+  oily: { label: "No heavy oils or butters", phrase: { one: "has no heavy oils or butters", many: "have no heavy oils or butters" }, avoid: HEAVY_OILS, source: SOURCES.oilySkin },
+  combination: { label: "No heavy oils or butters", phrase: { one: "has no heavy oils or butters", many: "have no heavy oils or butters" }, avoid: HEAVY_OILS, source: SOURCES.oilySkin },
+  dry: { label: "No drying alcohol", phrase: { one: "has no drying alcohol", many: "have no drying alcohol" }, avoid: /^alcohol( denat\.?)?$|^sd alcohol/i, source: SOURCES.dryTips },
 };
 
-// The label and source for how products are ordered for this skin type, or
-// null when they aren't.
+// How products are ordered for this skin type, or null when they aren't:
+// { label } for a card ("Fragrance-free"), { phrase } to finish "The 3
+// marked ✨ …" (phrase.many, "are fragrance-free") or "The one marked ✨ …"
+// (phrase.one, "is fragrance-free"), and its source.
 export function productCheckFor(skinType) {
   const check = SKIN_TYPE_PRODUCT_CHECKS[skinType];
-  return check ? { label: check.label, source: check.source } : null;
+  return check ? { label: check.label, phrase: check.phrase, source: check.source } : null;
 }
 
 // The concerns' ingredients, each once: [{ name, tag, why, sources,

@@ -35,7 +35,7 @@ import {
   skinDepth,
   suitsSources,
 } from "./palette.js";
-import { priceText, sourceLink } from "./product-details.js";
+import { priceText, sourceLink, sourceLinks } from "./product-details.js";
 import { products } from "./products.js";
 import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
 import { showSavedCount } from "./side-menu.js";
@@ -327,7 +327,7 @@ function ingredientPick(ingredient) {
   forConcerns.className = "hint";
   forConcerns.textContent = `For ${ingredient.forConcerns.join(", ").toLowerCase()}`;
   const why = document.createElement("span");
-  why.append(`${ingredient.why} `, ...withSpaces(ingredient.sources.map(sourceLink)));
+  why.append(`${ingredient.why} `, ...sourceLinks(ingredient.sources));
   item.append(name, forConcerns, why);
   if (ingredient.fit === "suits") {
     const fit = document.createElement("span");
@@ -343,10 +343,6 @@ function ingredientPick(ingredient) {
   return item;
 }
 
-// Links with a space between each, to append after a sentence.
-function withSpaces(links) {
-  return links.flatMap((link, index) => (index === 0 ? [link] : [" ", link]));
-}
 
 // Save to My products, the same as on the Skincare tab.
 function mySaveButton(product) {
@@ -416,7 +412,7 @@ async function showSkincareProducts() {
       status.textContent = "No real products with these ingredients turned up. Try another concern.";
     } else if (check && fitting > 0) {
       status.replaceChildren(
-        `${found.length} real products from Open Beauty Facts. The ${fitting} marked ✨ ${check.label.toLowerCase()} come first, as dermatologists suggest for ${skinTypeLabel(skincareProfile.skinType)} skin. `,
+        `${found.length} real products from Open Beauty Facts. ${fitting === 1 ? `The one marked ✨ ${check.phrase.one}` : `The ${fitting} marked ✨ ${check.phrase.many}`}, as dermatologists suggest for ${skinTypeLabel(skincareProfile.skinType)} skin, so ${fitting === 1 ? "it comes" : "they come"} first. `,
         sourceLink(check.source),
         " Prices aren't listed there.",
       );
@@ -529,7 +525,7 @@ function renderPalette() {
       .join(" and ");
     $("suit-hint").replaceChildren(
       `${suited.length === 0 ? "No colors stand out yet" : "Best first"}, from your ${yourSkin}, as beauty guides suggest. Tap one to add it to your colors. A guide, not a rule. `,
-      ...withSpaces(colorSources.map(sourceLink)),
+      ...sourceLinks(colorSources),
     );
   }
   $("suit-choices").replaceChildren(
@@ -562,7 +558,7 @@ function renderPalette() {
       if (suits) {
         const label = document.createElement("p");
         label.className = "palette-label";
-        label.append(`✨ ${suits} `, ...withSpaces(colorSources.map(sourceLink)));
+        label.append(`✨ ${suits} `, ...sourceLinks(colorSources));
         group.append(label);
       }
       const list = document.createElement("ul");

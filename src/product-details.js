@@ -6,16 +6,26 @@ const LEVEL_ORDER = ["restricted", "irritant", "debated"];
 
 // A link to where a flag's reason comes from, opening in a new tab so the
 // app keeps its place.
-export function sourceLink(source) {
+export function sourceLink(source, text = "Source") {
   const link = document.createElement("a");
   link.className = "flag-source";
   link.href = source.url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.textContent = "Source";
+  link.textContent = text;
   link.title = source.name;
   link.setAttribute("aria-label", `Source: ${source.name} (opens in a new tab)`);
   return link;
+}
+
+// Links to several sources, to append after a sentence: "Source" for one,
+// "Sources: 1, 2, 3" for more, each number a link named for its page, so a
+// row of identical "Source" links doesn't pile up.
+export function sourceLinks(sources) {
+  if (sources.length === 1) {
+    return [sourceLink(sources[0])];
+  }
+  return ["Sources: ", ...sources.flatMap((source, index) => (index === 0 ? [] : [", "]).concat(sourceLink(source, String(index + 1))))];
 }
 
 // Fills an element with "🚫 Mercury: reason Source", for a flag with a level,
