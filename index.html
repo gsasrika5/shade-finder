@@ -122,12 +122,21 @@
           <div class="canvas-wrap">
             <canvas id="photo-canvas" aria-label="Your photo. Tap to pick a shade."></canvas>
             <div id="sample-marker" class="sample-marker" hidden></div>
+            <div id="white-marker" class="sample-marker white-marker" hidden></div>
+          </div>
+          <div class="lighting-fix">
+            <button id="fix-lighting" class="secondary" type="button" aria-pressed="false">⚪ Fix the lighting: tap something white</button>
+            <button id="undo-lighting" class="secondary" type="button" hidden>Undo lighting fix</button>
+            <p id="lighting-status" class="hint" role="status">
+              Lamps and shade tint colors. With white paper or a napkin in the photo, the app can correct for it.
+            </p>
           </div>
           <div class="picked">
             <canvas id="picked-zoom" class="picked-zoom" width="72" height="72" aria-hidden="true"></canvas>
             <div>
               <p class="picked-label">
                 Color read: <span id="picked-swatch" class="swatch"></span> <strong id="picked-name"></strong>
+                <span id="picked-corrected" class="hint" hidden>· corrected for lighting</span>
               </p>
               <p class="hint">The close-up shows the spot you tapped.</p>
               <p id="packaging-tip" class="packaging-tip" role="status" hidden></p>

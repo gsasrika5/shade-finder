@@ -147,6 +147,25 @@ canvas {
   pointer-events: none;
 }
 
+/* The white spot used to fix the lighting: dashed, so it isn't mistaken for
+   the spot the color was read from. */
+.white-marker {
+  border-style: dashed;
+}
+
+.lighting-fix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.lighting-fix p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .picked {
   display: flex;
   align-items: center;

@@ -12,6 +12,7 @@ import {
   typicalHex,
 } from "./color.js";
 import { renderIdentification } from "./identification-view.js";
+import { correctForWhite, lightTint, whiteSpotProblem } from "./lighting.js";
 import { identifyProduct, IdentifyError } from "./identify.js";
 import { photoProblem } from "./photo-quality.js";
 import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js";
@@ -53,6 +54,12 @@ const pickedSwatch = document.getElementById("picked-swatch");
 const pickedName = document.getElementById("picked-name");
 const pickedZoom = document.getElementById("picked-zoom");
 const packagingTip = document.getElementById("packaging-tip");
+const fixLightingButton = document.getElementById("fix-lighting");
+const undoLightingButton = document.getElementById("undo-lighting");
+const lightingStatus = document.getElementById("lighting-status");
+const whiteMarker = document.getElementById("white-marker");
+const pickedCorrected = document.getElementById("picked-corrected");
+const LIGHTING_HINT = lightingStatus.textContent.trim();
 const categorySelect = document.getElementById("category-select");
 const sortSelect = document.getElementById("sort-select");
 const resultsEmpty = document.getElementById("results-empty");
@@ -94,6 +101,10 @@ let pickedColor = null;
 let latestIdentification = 0;
 let originalPhotoSize = null;
 let pickedSpot = null;
+// The color of the white spot the user tapped to fix the lighting, or null.
+let whiteSpot = null;
+// True after "Fix the lighting" until the user taps something white.
+let choosingWhite = false;
 // The user's answer to the color guess: null (not answered), "confirmed", or
 // "asking" (they said no, so the app asks what it is).
 let guessAnswer = null;
@@ -184,6 +195,7 @@ async function handlePhoto(file) {
   originalPhotoSize = { width: image.width, height: image.height };
 
   resetGuessAnswer();
+  resetLighting();
   // Start from the middle, or from the most colorful spot near it when the
   // middle looks like packaging, so the first result is usually the makeup.
   const start = startingSpot(context.getImageData(0, 0, canvas.width, canvas.height), SAMPLE_RADIUS);
@@ -261,7 +273,9 @@ function showCloseUp(x, y) {
 function pickShade(x, y, warningFocus = { x, y }) {
   pickedSpot = { x, y };
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-  pickedColor = averageColor(imageData, x, y, SAMPLE_RADIUS);
+  const readColor = averageColor(imageData, x, y, SAMPLE_RADIUS);
+  pickedColor = whiteSpot ? correctForWhite(readColor, whiteSpot) : readColor;
+  pickedCorrected.hidden = whiteSpot === null;
   showPhotoWarning(imageData, warningFocus);
 
   pickedSwatch.style.background = rgbToHex(pickedColor);
@@ -699,7 +713,64 @@ canvas.addEventListener("click", (event) => {
   const rect = canvas.getBoundingClientRect();
   const x = Math.floor(((event.clientX - rect.left) / rect.width) * canvas.width);
   const y = Math.floor(((event.clientY - rect.top) / rect.height) * canvas.height);
-  pickShade(x, y);
+  if (choosingWhite) {
+    useWhiteSpot(x, y);
+  } else {
+    pickShade(x, y);
+  }
+});
+
+// Forgets the lighting fix, as for a new photo.
+function resetLighting() {
+  whiteSpot = null;
+  choosingWhite = false;
+  whiteMarker.hidden = true;
+  undoLightingButton.hidden = true;
+  fixLightingButton.setAttribute("aria-pressed", "false");
+  fixLightingButton.textContent = "⚪ Fix the lighting: tap something white";
+  lightingStatus.textContent = LIGHTING_HINT;
+  pickedCorrected.hidden = true;
+}
+
+// Reads the tapped spot as the photo's white. If it can't be white (too dark
+// or too colorful), says why and waits for another tap; otherwise corrects
+// the color already picked.
+function useWhiteSpot(x, y) {
+  const spot = averageColor(context.getImageData(0, 0, canvas.width, canvas.height), x, y, SAMPLE_RADIUS);
+  const problem = whiteSpotProblem(spot);
+  if (problem) {
+    lightingStatus.textContent = problem;
+    return;
+  }
+  whiteSpot = spot;
+  choosingWhite = false;
+  whiteMarker.style.left = `${(x / canvas.width) * 100}%`;
+  whiteMarker.style.top = `${(y / canvas.height) * 100}%`;
+  whiteMarker.hidden = false;
+  fixLightingButton.setAttribute("aria-pressed", "false");
+  fixLightingButton.textContent = "⚪ Pick a different white spot";
+  undoLightingButton.hidden = false;
+  const tint = lightTint(spot);
+  lightingStatus.textContent =
+    tint === "neutral"
+      ? "✓ Checked against the white spot (the ring). The light was close to neutral, so colors barely change."
+      : `✓ Corrected for ${tint} light using the white spot (the ring). Colors now read as they would on plain white paper.`;
+  if (pickedSpot) {
+    pickShade(pickedSpot.x, pickedSpot.y);
+  }
+}
+
+fixLightingButton.addEventListener("click", () => {
+  choosingWhite = true;
+  fixLightingButton.setAttribute("aria-pressed", "true");
+  lightingStatus.textContent = "Now tap something white in the photo, like a sheet of paper or a napkin.";
+});
+
+undoLightingButton.addEventListener("click", () => {
+  resetLighting();
+  if (pickedSpot) {
+    pickShade(pickedSpot.x, pickedSpot.y);
+  }
 });
 
 categorySelect.addEventListener("change", () => {
@@ -852,6 +923,7 @@ function clearCurrentProduct() {
   pickedSpot = null;
   originalPhotoSize = null;
   resetGuessAnswer();
+  resetLighting();
   photoInput.value = "";
   brandInput.value = "";
   paidPriceInput.value = "";
