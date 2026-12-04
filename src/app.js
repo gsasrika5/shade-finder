@@ -4,6 +4,7 @@ import {
   averageColor,
   colorDistance,
   colorName,
+  couldBeLipstickOrBlush,
   findClosestProducts,
   hexToRgb,
   looksLikePackaging,
@@ -456,6 +457,23 @@ function renderGuessFeedback(productType) {
   }
 }
 
+// "Lipstick" and "Blush" buttons, plus "Something else" for the other types.
+function renderLipstickOrBlushQuestion() {
+  guessFeedback.replaceChildren();
+  guessFeedback.hidden = false;
+  const types = document.createElement("div");
+  types.className = "guess-types";
+  types.append(
+    feedbackButton("Lipstick", "secondary guess-type", () => confirmProductType("lipstick")),
+    feedbackButton("Blush", "secondary guess-type", () => confirmProductType("blush")),
+    feedbackButton("Something else", "secondary guess-other", () => {
+      guessAnswer = "asking";
+      renderResults();
+    }),
+  );
+  guessFeedback.append(types);
+}
+
 function renderColorGuess(matches) {
   paletteNote.hidden = true;
   const showGuess = pickedColor !== null && currentApiKey() === "";
@@ -476,6 +494,12 @@ function renderColorGuess(matches) {
     return;
   }
   const closest = matches[0];
+  // Color can't tell a lipstick from a blush, so ask rather than guess wrong.
+  if (categorySelect.value === "all" && guessAnswer === null && couldBeLipstickOrBlush(matches)) {
+    colorGuess.textContent = `This ${colorName(pickedColor)} color could be a lipstick or a blush. Which is it?`;
+    renderLipstickOrBlushQuestion();
+    return;
+  }
   const productType = categorySelect.value === "all" ? closest.category : categorySelect.value;
   const brand = brandInput.value.trim();
   const fromBrand = brand ? ` from ${brand}` : "";

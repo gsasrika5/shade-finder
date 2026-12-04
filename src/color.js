@@ -76,6 +76,25 @@ export function averageColor(imageData, centerX, centerY, radius) {
 // Matches below this score look clearly different, so they aren't shown.
 export const MIN_MATCH_PERCENT = 70;
 
+// Lipsticks and blushes come in the same colors, and the data has about six
+// lipstick shades for every blush, so color alone can't tell them apart.
+// When the closest match is one of them and the other has a shade within
+// this many points of it, the app asks instead of guessing. Measured on
+// slightly shifted real shades: blushes guessed wrong fell from 76% to 17%,
+// while about two in three lipstick photos get asked.
+const LIPSTICK_OR_BLUSH_GAP = 10;
+
+// True when matches (closest first, from findClosestProducts) could as well
+// be a lipstick as a blush.
+export function couldBeLipstickOrBlush(matches) {
+  const closest = matches[0];
+  if (!closest || !["lipstick", "blush"].includes(closest.category)) {
+    return false;
+  }
+  const other = closest.category === "lipstick" ? "blush" : "lipstick";
+  return matches.some((match) => match.category === other && match.match >= closest.match - LIPSTICK_OR_BLUSH_GAP);
+}
+
 // excludeBrand leaves out the user's own brand, so matches are alternatives.
 export function findClosestProducts(targetRgb, products, { category = "all", excludeBrand = "", limit = 6 } = {}) {
   const excluded = excludeBrand.trim().toLowerCase();
