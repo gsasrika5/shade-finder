@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome · Shade Atelier</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#b23a5b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Shade Atelier" />
+  </head>
+  <body>
+    <header>
+      <h1>👋 Welcome to Shade Atelier</h1>
+      <p class="tagline">
+        Find cheaper makeup that matches what you love, and skincare and colors that suit you. Three quick
+        questions so the app can make its recommendations yours. Saved only on this device.
+      </p>
+    </header>
+
+    <main>
+      <section class="setup-section" aria-labelledby="setup-step-heading">
+        <p id="setup-progress" class="hint"></p>
+
+        <div id="setup-step-1" class="setup-step">
+          <h2 id="setup-step-heading">Your skin</h2>
+          <h3>Skin tone</h3>
+          <div id="setup-tone-choices" class="chip-choices" role="group" aria-label="Skin tone"></div>
+          <h3>Undertone</h3>
+          <div id="setup-undertone-choices" class="chip-choices" role="group" aria-label="Undertone"></div>
+          <p class="hint">
+            Not sure? Look at the veins on your wrist in daylight: mostly green means warm, blue or purple means
+            cool, and a mix means neutral. You can also use a photo of your skin on the Analysis tab later.
+          </p>
+        </div>
+
+        <div id="setup-step-2" class="setup-step" hidden>
+          <h2>Your skincare</h2>
+          <h3>Skin type</h3>
+          <div id="setup-skin-type-choices" class="chip-choices" role="group" aria-label="Skin type"></div>
+          <h3>What you'd like to work on</h3>
+          <div id="setup-concern-choices" class="chip-choices" role="group" aria-label="Skin concerns"></div>
+        </div>
+
+        <div id="setup-step-3" class="setup-step" hidden>
+          <h2>Looks you like</h2>
+          <p class="hint">Pick any that sound like you. Lipsticks and blushes in these colors are suggested first.</p>
+          <div id="setup-look-choices" class="chip-choices" role="group" aria-label="Looks"></div>
+        </div>
+
+        <p class="hint">Skip anything you're not sure about. You can change all of it later.</p>
+        <div class="setup-actions">
+          <button id="setup-back" class="secondary" type="button" hidden>← Back</button>
+          <button id="setup-next" type="button">Next →</button>
+        </div>
+        <button id="setup-skip" class="link-like" type="button">Skip setup</button>
+      </section>
+    </main>
+
+    <script type="module" src="src/setup-page.js"></script>
+  </body>
+</html>

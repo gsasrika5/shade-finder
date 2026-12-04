@@ -14,6 +14,7 @@ import {
 import { renderIdentification } from "./identification-view.js";
 import { correctForWhite, lightTint, whiteSpotProblem } from "./lighting.js";
 import { identifyProduct, IdentifyError } from "./identify.js";
+import { needsSetup } from "./setup.js";
 import { photoProblem } from "./photo-quality.js";
 import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js";
 import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
@@ -29,6 +30,11 @@ import { parsePaidPrice, savingsLabel } from "./savings.js";
 import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js";
 import { showSavedCount } from "./side-menu.js";
 import { splitSwatch } from "./swatch.js";
+
+// A first-time visitor answers three quick questions before anything else.
+if (needsSetup()) {
+  location.replace("setup.html");
+}
 
 const MAX_PHOTO_WIDTH = 800;
 const SAMPLE_RADIUS = 6;

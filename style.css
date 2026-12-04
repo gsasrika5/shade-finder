@@ -1614,6 +1614,40 @@ details.ai-key {
   vertical-align: middle;
 }
 
+/* The first-visit setup: one question per step, with Back, Next, and Skip. */
+.setup-section,
+.setup-step {
+  display: grid;
+  gap: 10px;
+}
+
+.setup-section h2,
+.setup-section h3,
+.setup-section p {
+  margin: 0;
+}
+
+.setup-step[hidden] {
+  display: none;
+}
+
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A quiet text button, for "Skip setup". */
+button.link-like {
+  justify-self: start;
+  background: none;
+  border: none;
+  padding: 8px 0;
+  color: var(--muted);
+  text-decoration: underline;
+  font-weight: normal;
+}
+
 /* Your routine on My products: morning and night side by side when there's room. */
 .routine-section {
   display: grid;

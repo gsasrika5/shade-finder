@@ -35,6 +35,7 @@ import {
   skinDepth,
   suitsSources,
 } from "./palette.js";
+import { chip } from "./chips.js";
 import { priceText, sourceLink, sourceLinks } from "./product-details.js";
 import { products } from "./products.js";
 import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
@@ -462,23 +463,6 @@ function renderSkincareMatch() {
 
 let palette = loadPalette();
 
-// A tap-to-pick button that shows whether it's picked.
-function chip(label, picked, onToggle, swatchHex = null) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = picked ? "chip picked" : "chip";
-  button.setAttribute("aria-pressed", String(picked));
-  if (swatchHex) {
-    const dot = document.createElement("span");
-    dot.className = "chip-swatch";
-    dot.style.background = swatchHex;
-    dot.setAttribute("aria-hidden", "true");
-    button.append(dot);
-  }
-  button.append(label);
-  button.addEventListener("click", onToggle);
-  return button;
-}
 
 function toggle(list, item) {
   return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
