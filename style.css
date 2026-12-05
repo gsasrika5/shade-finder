@@ -1891,10 +1891,6 @@ button.link-like {
   color: white;
 }
 
-.menu-close {
-  margin-top: auto;
-}
-
 .menu-backdrop {
   position: fixed;
   inset: 0;

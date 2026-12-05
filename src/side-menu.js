@@ -1,7 +1,7 @@
 // The side menu on every page: Makeup, Skincare, My preferences, Analysis,
 // My products, Saved shades, and My ingredients to avoid, under a greeting
 // with the user's name once they've set one. On every screen size it's hidden until the ☰ button
-// slides it in; tapping outside it, ✕ Close menu, or Escape closes it again.
+// slides it in; tapping outside it or pressing Escape closes it again.
 import { loadAvoidList, makeupPart, onAvoidListChange } from "./avoid-list.js";
 import { loadMyProducts, onMyProductsChange } from "./my-products.js";
 import { loadProfileName } from "./profile.js";
@@ -9,7 +9,6 @@ import { loadSavedShades } from "./saved-shades.js";
 
 const menu = document.getElementById("side-menu");
 const toggleButton = document.getElementById("menu-toggle");
-const closeButton = document.getElementById("menu-close");
 const backdrop = document.getElementById("menu-backdrop");
 
 // "Hi, Alex!" under the app's name, or nothing until a name is set.
@@ -79,7 +78,6 @@ function closeMenu() {
 }
 
 toggleButton.addEventListener("click", () => (menu.classList.contains("open") ? closeMenu() : openMenu()));
-closeButton.addEventListener("click", closeMenu);
 backdrop.addEventListener("click", closeMenu);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menu.classList.contains("open")) {
