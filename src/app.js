@@ -21,6 +21,7 @@ import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences 
 import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
 import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
 import { setUpMakeupBarcode } from "./makeup-barcode.js";
+import { describeDifference } from "./shade-difference.js";
 import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js";
 import { shopLinksLine } from "./shop-links.js";
 import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js";
@@ -597,7 +598,11 @@ function renderResults() {
     if (tags) {
       item.querySelector(".product-meta").after(tags);
     }
-    (tags ?? item.querySelector(".product-meta")).after(shopLinksLine(product));
+    const differenceLine = document.createElement("p");
+    differenceLine.className = "shade-difference";
+    differenceLine.textContent = describeDifference(pickedColor, hexToRgb(product.shadeHex));
+    item.querySelector(".product-meta").after(differenceLine);
+    (tags ?? differenceLine).after(shopLinksLine(product));
     const paletteFamily = paletteMatch(product, palette);
     if (paletteFamily) {
       const paletteLabel = document.createElement("p");

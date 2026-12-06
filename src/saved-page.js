@@ -9,6 +9,7 @@ import { priceText, productPhoto, productTags } from "./product-details.js";
 import { products } from "./products.js";
 import { loadSavedShades, setIgnoreSavings, setPaidPrice, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
 import { orderSavedEntries, parsePaidPrice, SAVINGS_ORDERS, savingsSummary, shadeSavings } from "./savings.js";
+import { describeDifference } from "./shade-difference.js";
 import { shopLinksLine } from "./shop-links.js";
 import { showSavedCount } from "./side-menu.js";
 import { splitSwatch } from "./swatch.js";
@@ -186,8 +187,9 @@ function savedCard(shade, product, savings) {
   item.querySelector(".product-name").textContent = product.name;
   item.querySelector(".product-price").textContent = priceText(product);
   if (shade.yourColor && shade.match !== undefined) {
+    const difference = describeDifference(hexToRgb(shade.yourColor), hexToRgb(product.shadeHex));
     item.querySelector(".saved-note").textContent =
-      `${shade.match}% match to your ${colorName(hexToRgb(shade.yourColor))}`;
+      `${shade.match}% match to your ${colorName(hexToRgb(shade.yourColor))}: ${difference[0].toLowerCase()}${difference.slice(1)}`;
   }
   const tags = productTags(product);
   if (tags) {

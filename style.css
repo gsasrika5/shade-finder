@@ -338,6 +338,11 @@ select {
   margin-top: 4px;
 }
 
+.shade-difference {
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+
 .shop-links {
   font-size: 0.9rem;
   margin-top: 6px;
