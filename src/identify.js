@@ -1,6 +1,9 @@
 // Asks Claude to identify the makeup product in a photo. The API key is the
 // user's own, pasted into the app and kept only in their browser.
-import Anthropic from "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.3.0/+esm";
+
+// Loaded only when someone asks the AI, so the Makeup tab still works when
+// this site is slow or blocked (as on some school networks).
+const LIBRARY_URL = "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.3.0/+esm";
 
 const MODEL = "claude-opus-5-5";
 
@@ -80,7 +83,14 @@ when they match equally well.`;
 export class IdentifyError extends Error {}
 
 // photoJpegBase64 is the photo as base64 JPEG data, without the "data:" prefix.
-export async function identifyProduct(apiKey, photoJpegBase64) {
+// loadLibrary can be swapped in tests.
+export async function identifyProduct(apiKey, photoJpegBase64, loadLibrary = () => import(LIBRARY_URL)) {
+  let Anthropic;
+  try {
+    ({ default: Anthropic } = await loadLibrary());
+  } catch {
+    throw new IdentifyError("Couldn't load the AI. Check your internet connection, or match by color for now.");
+  }
   // The key belongs to the person using the app, so calling from the browser is safe here.
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 
@@ -102,7 +112,7 @@ export async function identifyProduct(apiKey, photoJpegBase64) {
       ],
     });
   } catch (error) {
-    throw new IdentifyError(explainApiError(error));
+    throw new IdentifyError(explainApiError(Anthropic, error));
   }
 
   if (response.stop_reason === "refusal") {
@@ -115,7 +125,7 @@ export async function identifyProduct(apiKey, photoJpegBase64) {
   return JSON.parse(textBlock.text);
 }
 
-function explainApiError(error) {
+function explainApiError(Anthropic, error) {
   if (error instanceof Anthropic.AuthenticationError) {
     return "That AI key didn't work. Check that you copied the whole key.";
   }

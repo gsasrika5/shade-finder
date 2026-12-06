@@ -21,6 +21,7 @@ import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences 
 import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
 import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
 import { setUpMakeupBarcode } from "./makeup-barcode.js";
+import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js";
 import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js";
 import { ingredientsCheck } from "./makeup-ingredients.js";
 import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js";
@@ -37,8 +38,6 @@ if (needsSetup()) {
   location.replace("setup.html");
 }
 
-const MAX_PHOTO_WIDTH = 800;
-const SAMPLE_RADIUS = 6;
 // How much the close-up of the tapped spot is magnified.
 const CLOSE_UP_ZOOM = 3;
 const API_KEY_STORAGE = "shadeFinder.apiKey";
@@ -194,9 +193,9 @@ async function handlePhoto(file) {
     URL.revokeObjectURL(photoUrl);
   }
 
-  const scale = Math.min(1, MAX_PHOTO_WIDTH / image.width);
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
+  const drawnSize = readingSize(image.width, image.height);
+  canvas.width = drawnSize.width;
+  canvas.height = drawnSize.height;
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   photoArea.hidden = false;
   originalPhotoSize = { width: image.width, height: image.height };
@@ -280,7 +279,7 @@ function showCloseUp(x, y) {
 function pickShade(x, y, warningFocus = { x, y }) {
   pickedSpot = { x, y };
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-  const readColor = averageColor(imageData, x, y, SAMPLE_RADIUS);
+  const readColor = tappedColor(imageData, x, y);
   pickedColor = whiteSpot ? correctForWhite(readColor, whiteSpot) : readColor;
   pickedCorrected.hidden = whiteSpot === null;
   showPhotoWarning(imageData, warningFocus);
