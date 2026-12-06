@@ -9,6 +9,7 @@ import { priceText, productPhoto, productTags } from "./product-details.js";
 import { products } from "./products.js";
 import { loadSavedShades, setIgnoreSavings, setPaidPrice, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
 import { orderSavedEntries, parsePaidPrice, SAVINGS_ORDERS, savingsSummary, shadeSavings } from "./savings.js";
+import { shopLinksLine } from "./shop-links.js";
 import { showSavedCount } from "./side-menu.js";
 import { splitSwatch } from "./swatch.js";
 
@@ -197,6 +198,7 @@ function savedCard(shade, product, savings) {
     item.querySelector(".product-info").prepend(photo);
   }
   item.querySelector(".saved-note").after(savingsLine(shade, product, savings));
+  item.querySelector(".saved-remove").before(shopLinksLine(product));
   item.querySelector(".saved-remove").before(ingredientsCheck(product, avoidList));
   const removeButton = item.querySelector(".saved-remove");
   removeButton.setAttribute("aria-label", `Remove ${product.name} from Saved makeup`);

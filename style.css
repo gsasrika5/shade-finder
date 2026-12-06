@@ -338,6 +338,27 @@ select {
   margin-top: 4px;
 }
 
+.shop-links {
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+
+.shop-links p {
+  margin: 0;
+}
+
+.shop-links .shop-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.shop-links a {
+  display: inline-block;
+  padding: 6px 2px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .makeup-ingredients {
   margin-top: 8px;
 }

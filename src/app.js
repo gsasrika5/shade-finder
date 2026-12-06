@@ -22,6 +22,7 @@ import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
 import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
 import { setUpMakeupBarcode } from "./makeup-barcode.js";
 import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js";
+import { shopLinksLine } from "./shop-links.js";
 import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js";
 import { ingredientsCheck } from "./makeup-ingredients.js";
 import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js";
@@ -596,6 +597,7 @@ function renderResults() {
     if (tags) {
       item.querySelector(".product-meta").after(tags);
     }
+    (tags ?? item.querySelector(".product-meta")).after(shopLinksLine(product));
     const paletteFamily = paletteMatch(product, palette);
     if (paletteFamily) {
       const paletteLabel = document.createElement("p");
