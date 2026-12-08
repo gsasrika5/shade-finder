@@ -670,6 +670,11 @@ button.secondary {
   color: white;
 }
 
+.save-status {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+
 .split-swatch {
   display: flex;
 }

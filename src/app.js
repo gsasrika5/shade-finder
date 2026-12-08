@@ -125,6 +125,9 @@ let guessAnswer = null;
 // True when the Product type was set by answering the guess, so a new photo
 // puts it back to All products instead of hiding other kinds of makeup.
 let categoryFromGuess = false;
+// The last ♡ Save tap, so its card can say where the shade went (or that it
+// was removed) even after the matches are redrawn: { productId, saved }.
+let saveNote = null;
 const PRODUCT_TYPES = ["lipstick", "foundation", "blush"];
 let recentProducts = loadRecentProducts();
 let savedShades = loadSavedShades();
@@ -210,6 +213,7 @@ async function handlePhoto(file) {
 
   resetGuessAnswer();
   resetLighting();
+  saveNote = null;
   // Start from the middle, or from the most colorful spot near it when the
   // middle looks like packaging, so the first result is usually the makeup.
   const start = startingSpot(context.getImageData(0, 0, canvas.width, canvas.height), SAMPLE_RADIUS);
@@ -590,6 +594,9 @@ function renderResults() {
       info.prepend(photo);
     }
     info.append(ingredientsCheck(product, avoidList), saveButton(product));
+    if (saveNote?.productId === product.id) {
+      info.append(saveStatus(product, saveNote.saved));
+    }
     item.append(cardMenu(product));
     item.querySelector(".product-brand").textContent = product.brand;
     item.querySelector(".product-name").textContent = product.name;
@@ -780,10 +787,28 @@ function saveButton(product) {
   return button;
 }
 
+// "Saved Lip Cream · Addis Ababa to Saved makeup. See Saved makeup", worded
+// like the Skincare tab's, under the button that was tapped.
+function saveStatus(product, saved) {
+  const status = document.createElement("p");
+  status.className = "save-status";
+  status.setAttribute("role", "status");
+  if (!saved) {
+    status.textContent = `Removed ${product.name} from Saved makeup.`;
+    return status;
+  }
+  const link = document.createElement("a");
+  link.href = "saved.html";
+  link.textContent = "See Saved makeup";
+  status.append(`Saved ${product.name} to Saved makeup. `, link);
+  return status;
+}
+
 function toggleSaved(productId, details) {
   const savePressed = document.activeElement?.classList.contains("save-button");
   savedShades = toggleSavedShade(savedShades, productId, details);
   storeSavedShades(savedShades);
+  saveNote = { productId, saved: isSaved(savedShades, productId) };
   renderSavedCount();
   renderResults();
   // The matches are redrawn, so keep focus on the button that was pressed.
