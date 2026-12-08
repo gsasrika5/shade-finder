@@ -2,9 +2,9 @@
 // type and concerns, looks) that fill in the same choices Analysis uses. It
 // opens by itself only for someone who has never finished or skipped it and
 // hasn't set any of those choices on Analysis.
-import { loadSkin } from "./foundation-finder.js?v=e3ad77a";
-import { loadPalette } from "./palette.js?v=e3ad77a";
-import { loadSkincareProfile } from "./skincare-finder.js?v=e3ad77a";
+import { loadSkin } from "./foundation-finder.js?v=515d1ce";
+import { loadPalette } from "./palette.js?v=515d1ce";
+import { loadSkincareProfile } from "./skincare-finder.js?v=515d1ce";
 
 const SETUP_STORAGE = "shadeFinder.setupDone";
 

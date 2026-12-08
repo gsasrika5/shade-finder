@@ -1,6 +1,6 @@
 // How the Makeup tab reads a color from a photo. Shared with the benchmark so
 // it scores photos exactly the way the app sees them.
-import { averageColor } from "./color.js?v=e3ad77a";
+import { averageColor } from "./color.js?v=515d1ce";
 
 // Photos are shrunk to at most this width before any color is read.
 export const MAX_PHOTO_WIDTH = 800;

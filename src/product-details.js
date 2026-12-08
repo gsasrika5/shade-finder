@@ -1,6 +1,6 @@
 // Shared pieces of a product's details: its price, photo, tags, animal
 // testing status, and its ingredient list with dyes to watch called out.
-import { dyeFlag, flagLevels } from "./ingredient-flags.js?v=e3ad77a";
+import { dyeFlag, flagLevels } from "./ingredient-flags.js?v=515d1ce";
 
 const LEVEL_ORDER = ["restricted", "irritant", "debated"];
 

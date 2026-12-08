@@ -2,7 +2,7 @@
 // night steps, with warnings for combinations dermatologists caution about.
 // Each placement and warning says only what its source says (checked
 // 2026-12-03). Products marked "irritated my skin" are left out.
-import { keyActives, productType } from "./similar-products.js?v=e3ad77a";
+import { keyActives, productType } from "./similar-products.js?v=515d1ce";
 
 const SOURCES = {
   order: { name: "Cleveland Clinic: How to order your skin care routine", url: "https://health.clevelandclinic.org/proper-skin-care-product-order" },

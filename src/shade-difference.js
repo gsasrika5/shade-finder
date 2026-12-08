@@ -2,7 +2,7 @@
 // darker, warmer or cooler, more vivid or more muted. Each part is measured in
 // the same units as the match score (about 2 is barely noticeable, 10 or more
 // is clearly different), so the words agree with the percentage.
-import { colorDistance, rgbToLab } from "./color.js?v=e3ad77a";
+import { colorDistance, rgbToLab } from "./color.js?v=515d1ce";
 
 // Below this (barely noticeable), the whole difference is too small to describe.
 const ALMOST_IDENTICAL = 2;

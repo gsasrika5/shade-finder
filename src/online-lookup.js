@@ -3,7 +3,8 @@
 const SEARCH_URL = "https://world.openbeautyfacts.org/cgi/search.pl";
 const PRODUCT_URL = "https://world.openbeautyfacts.org/api/v2/product";
 const INGREDIENT_SEARCH_URL = "https://world.openbeautyfacts.org/api/v2/search";
-const PRODUCT_FIELDS = "code,product_name,brands,ingredients_text,image_front_small_url";
+const PRODUCT_FIELDS =
+  "code,product_name,product_name_en,brands,ingredients_text,ingredients_text_en,image_front_small_url,lang,countries_tags";
 const MAX_RESULTS = 5;
 
 // Splits a label's ingredient text into single ingredients. Commas inside
@@ -77,19 +78,46 @@ export function isSameProduct(first, second) {
 
 // Anyone can add to Open Beauty Facts, so the same product is often there
 // several times ("CeraVe | Moisturizing Cream", "Cerave | CeraVe moisturizing
-// cream"). Keeps one of each, the one with the longest ingredient list, since
-// that's usually the most complete label, in the order they first appear.
+// cream"). Keeps one of each, in the order they first appear: the one with the
+// longest ingredient list, since that's usually the most complete label, but
+// never trading an English listing for one in another language.
 export function uniqueProducts(products) {
   const kept = [];
   for (const product of products) {
     const index = kept.findIndex((other) => isSameProduct(other, product));
     if (index === -1) {
       kept.push(product);
-    } else if (product.ingredients.length > kept[index].ingredients.length) {
+      continue;
+    }
+    const keptRank = kept[index].englishRank ?? 0;
+    const rank = product.englishRank ?? 0;
+    if (rank < keptRank || (rank === keptRank && product.ingredients.length > kept[index].ingredients.length)) {
       kept[index] = product;
     }
   }
   return kept;
+}
+
+// Many products are listed in French or another language. 0: an English
+// listing sold in the US; 1: any other English listing, or one with an
+// English name; 2: everything else.
+export function englishRank(product) {
+  const english = product.lang === "en" || Boolean(product.product_name_en);
+  if (!english) {
+    return 2;
+  }
+  return (product.countries_tags ?? []).includes("en:united-states") ? 0 : 1;
+}
+
+// English listings first (US-sold ones first among them), keeping the
+// database's order otherwise; other languages still come after, so a brand
+// listed mostly in French still shows something. Duplicates are removed.
+export function englishFirst(rawProducts) {
+  const ranked = rawProducts
+    .filter(hasIngredients)
+    .map((raw) => ({ ...toProduct(raw), englishRank: englishRank(raw) }))
+    .sort((first, second) => first.englishRank - second.englishRank);
+  return uniqueProducts(ranked).map(({ englishRank: _rank, ...product }) => product);
 }
 
 // Returns up to five different products matching the search that have an
@@ -108,23 +136,23 @@ export async function searchProductsOnline(query) {
     throw new Error(`Open Beauty Facts answered ${response.status}`);
   }
   const data = await response.json();
-  const products = (data.products ?? []).filter(hasIngredients).map(toProduct);
-  return uniqueProducts(products).slice(0, MAX_RESULTS);
+  return englishFirst(data.products ?? []).slice(0, MAX_RESULTS);
 }
 
 function hasIngredients(product) {
-  return Boolean(product.product_name && product.ingredients_text);
+  return Boolean((product.product_name_en || product.product_name) && (product.ingredients_text_en || product.ingredients_text));
 }
 
 // Turns an Open Beauty Facts product into { barcode, name, brand, imageUrl,
-// ingredients }. The barcode is null if the database doesn't have one.
+// ingredients }, using its English name and ingredient list when it has them.
+// The barcode is null if the database doesn't have one.
 function toProduct(product) {
   return {
     barcode: product.code || null,
-    name: product.product_name,
+    name: product.product_name_en || product.product_name,
     brand: product.brands || "Unknown brand",
     imageUrl: product.image_front_small_url ?? null,
-    ingredients: splitIngredients(product.ingredients_text),
+    ingredients: splitIngredients(product.ingredients_text_en || product.ingredients_text),
   };
 }
 
@@ -138,7 +166,7 @@ export async function searchByIngredientTags(tags) {
     throw new Error(`Open Beauty Facts answered ${response.status}`);
   }
   const data = await response.json();
-  return uniqueProducts((data.products ?? []).filter(hasIngredients).map(toProduct));
+  return englishFirst(data.products ?? []);
 }
 
 // Product barcodes (UPC and EAN) are 8 to 14 digits. Spaces and dashes people
@@ -167,7 +195,8 @@ export async function lookUpBarcode(barcode) {
     return { status: "not-found" };
   }
   if (!hasIngredients(data.product)) {
-    return { status: "no-ingredients", name: data.product.product_name || "This product", brand: data.product.brands || "" };
+    const name = data.product.product_name_en || data.product.product_name || "This product";
+    return { status: "no-ingredients", name, brand: data.product.brands || "" };
   }
   return { status: "found", product: { ...toProduct(data.product), barcode } };
 }

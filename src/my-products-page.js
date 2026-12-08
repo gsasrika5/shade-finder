@@ -3,7 +3,7 @@
 // Remove button that takes out just that one (with Undo). Above them, "What's irritating my skin?" lists
 // ingredients the irritating products share, to add to the avoid list. At the
 // top, "Your routine" puts the saved products in morning and night order.
-import { loadAvoidList, onAvoidListChange, saveAvoidList, validateCustom } from "./avoid-list.js?v=e3ad77a";
+import { loadAvoidList, onAvoidListChange, saveAvoidList, validateCustom } from "./avoid-list.js?v=515d1ce";
 import {
   DEFAULT_SHELF_LIFE,
   expiryStatus,
@@ -12,8 +12,8 @@ import {
   openedDateProblem,
   SHELF_LIFE_CHOICES,
   todayText,
-} from "./expiry.js?v=e3ad77a";
-import { findSuspects, MIN_IRRITATED } from "./irritation.js?v=e3ad77a";
+} from "./expiry.js?v=515d1ce";
+import { findSuspects, MIN_IRRITATED } from "./irritation.js?v=515d1ce";
 import {
   loadMyProducts,
   MAX_NOTE_LENGTH,
@@ -24,10 +24,10 @@ import {
   setNote,
   setOpened,
   setReaction,
-} from "./my-products.js?v=e3ad77a";
-import { sourceLink } from "./product-details.js?v=e3ad77a";
-import { realProductCard } from "./real-product-card.js?v=e3ad77a";
-import { buildRoutine } from "./routine.js?v=e3ad77a";
+} from "./my-products.js?v=515d1ce";
+import { sourceLink } from "./product-details.js?v=515d1ce";
+import { realProductCard } from "./real-product-card.js?v=515d1ce";
+import { buildRoutine } from "./routine.js?v=515d1ce";
 
 const emptyMessage = document.getElementById("my-products-empty");
 const irritationBox = document.getElementById("irritation-box");
