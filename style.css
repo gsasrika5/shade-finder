@@ -1946,9 +1946,109 @@ body.menu-open {
   overflow: hidden;
 }
 
+/* "Your top matches" under the photo, so a phone shows matches without
+   scrolling past the filters. */
+.top-matches {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.top-matches h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.top-matches-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+button.top-match {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: normal;
+  text-align: left;
+}
+
+.top-match-swatch {
+  width: 44px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.top-match-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.top-match-words strong {
+  overflow-wrap: anywhere;
+}
+
+.top-match-words span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.top-match-percent {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.top-matches-list li {
+  min-width: 0;
+}
+
+.top-matches .hint {
+  margin: 0 0 8px;
+}
+
+.top-matches .hint button {
+  padding: 4px 12px;
+}
+
+/* A full match card flashes when its row in the top matches is tapped. */
+.product-card.highlight {
+  animation: match-highlight 1.6s ease-out;
+}
+
+@keyframes match-highlight {
+  from {
+    box-shadow: 0 0 0 4px var(--accent);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .side-menu {
     transition: none;
+  }
+
+  .product-card.highlight {
+    animation: none;
+    outline: 3px solid var(--accent);
   }
 }
 

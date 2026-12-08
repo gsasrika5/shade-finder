@@ -34,6 +34,7 @@ import { parsePaidPrice, savingsLabel } from "./savings.js";
 import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js";
 import { showSavedCount } from "./side-menu.js";
 import { splitSwatch } from "./swatch.js";
+import { renderTopMatches, topMatchesHeading } from "./top-matches.js";
 
 // A first-time visitor answers three quick questions before anything else.
 if (needsSetup()) {
@@ -87,6 +88,11 @@ const paletteNote = document.getElementById("palette-note");
 const paletteNoteText = document.getElementById("palette-note-text");
 const paletteNotePicks = document.getElementById("palette-note-picks");
 const resultsHeading = document.getElementById("results-heading");
+const topMatchesCard = document.getElementById("top-matches");
+const topMatchesTitle = document.getElementById("top-matches-heading");
+const topMatchesNote = document.getElementById("top-matches-note");
+const topMatchesList = document.getElementById("top-matches-list");
+const seeAllMatchesButton = document.getElementById("see-all-matches");
 // The looks and colors picked on the Analysis tab.
 const palette = loadPalette();
 const hiddenStatus = document.getElementById("hidden-status");
@@ -209,6 +215,9 @@ async function handlePhoto(file) {
   const start = startingSpot(context.getImageData(0, 0, canvas.width, canvas.height), SAMPLE_RADIUS);
   pickShade(start.x, start.y, { x: Math.floor(canvas.width / 2), y: Math.floor(canvas.height / 2) });
   identifyPhoto();
+  // Bring the top matches on screen with as much of the photo as fits above
+  // them; on a phone they start several screens down.
+  topMatchesCard.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 async function identifyPhoto() {
@@ -475,6 +484,8 @@ function renderLipstickOrBlushQuestion() {
   guessFeedback.append(types);
 }
 
+// Returns the question the guess is asking, if any, so the top matches card
+// can ask it too: "lipstick-or-blush", "what-is-it", or null.
 function renderColorGuess(matches) {
   paletteNote.hidden = true;
   const showGuess = pickedColor !== null && currentApiKey() === "";
@@ -482,24 +493,24 @@ function renderColorGuess(matches) {
   colorGuessNote.hidden = !showGuess;
   guessFeedback.hidden = true;
   if (!showGuess) {
-    return;
+    return null;
   }
   if (guessAnswer === "asking") {
     colorGuess.textContent = "Sorry about that. What is it?";
     colorGuessNote.hidden = true;
     renderGuessFeedback(null);
-    return;
+    return "what-is-it";
   }
   if (matches.length === 0) {
     colorGuess.textContent = "I'm not sure what this is. Try tapping right on the product's color.";
-    return;
+    return null;
   }
   const closest = matches[0];
   // Color can't tell a lipstick from a blush, so ask rather than guess wrong.
   if (categorySelect.value === "all" && guessAnswer === null && couldBeLipstickOrBlush(matches)) {
     colorGuess.textContent = `This ${colorName(pickedColor)} color could be a lipstick or a blush. Which is it?`;
     renderLipstickOrBlushQuestion();
-    return;
+    return "lipstick-or-blush";
   }
   const productType = categorySelect.value === "all" ? closest.category : categorySelect.value;
   const brand = brandInput.value.trim();
@@ -509,6 +520,7 @@ function renderColorGuess(matches) {
     guessAnswer === "confirmed" ? `✓ Confirmed: a ${description}.` : `I think this might be a ${description}.`;
   renderGuessFeedback(productType);
   renderPaletteNote(productType);
+  return null;
 }
 
 function renderBrandCheck() {
@@ -538,6 +550,7 @@ function renderResults() {
     resultsEmpty.textContent = NO_PHOTO_RESULTS_TEXT;
     preferencesSummary.hidden = true;
     renderColorGuess([]);
+    topMatchesList.replaceChildren();
     return;
   }
 
@@ -547,8 +560,9 @@ function renderResults() {
     excludeBrand: brandInput.value,
     limit: Infinity,
   });
-  renderColorGuess(closeMatches);
+  const question = renderColorGuess(closeMatches);
   const matches = sortMatches(orderByPreferences(closeMatches, currentPreferences()), sortSelect.value);
+  renderTopMatchesCard(matches, question);
   resultsEmpty.hidden = matches.length > 0;
   resultsEmpty.textContent =
     "No close matches for this shade yet. Try tapping a different spot, or pick another product type.";
@@ -557,6 +571,7 @@ function renderResults() {
   for (const product of matches) {
     const item = document.createElement("li");
     item.className = "product-card";
+    item.dataset.matchId = product.id;
     item.innerHTML = `
       <div class="product-info">
         <p class="product-brand"></p>
@@ -619,6 +634,50 @@ function renderResults() {
     }
     resultsList.append(item);
   }
+}
+
+// The card under the photo: its title, a note when there are no close
+// matches or the guess has a question, and the first few matches.
+function renderTopMatchesCard(matches, question) {
+  topMatchesTitle.textContent = topMatchesHeading(categorySelect.value, sortSelect.value);
+  topMatchesNote.replaceChildren();
+  topMatchesNote.hidden = true;
+  if (matches.length === 0) {
+    topMatchesNote.hidden = false;
+    topMatchesNote.textContent = "No close matches for this spot. Tap a different spot on the makeup.";
+  } else if (question === "lipstick-or-blush") {
+    topMatchesNote.hidden = false;
+    topMatchesNote.append(
+      colorGuess.textContent,
+      " ",
+      feedbackButton("Lipstick", "secondary guess-type", () => confirmProductType("lipstick")),
+      " ",
+      feedbackButton("Blush", "secondary guess-type", () => confirmProductType("blush")),
+    );
+  } else if (question === "what-is-it") {
+    topMatchesNote.hidden = false;
+    topMatchesNote.append(
+      "What is it? ",
+      feedbackButton("Pick the type ↓", "secondary", () => colorGuess.scrollIntoView({ behavior: "smooth", block: "center" })),
+    );
+  }
+  renderTopMatches(topMatchesList, matches, rgbToHex(pickedColor), showMatchCard);
+}
+
+// Scrolls to a match's full card in step 3 and briefly highlights it.
+function showMatchCard(product) {
+  const card = resultsList.querySelector(`[data-match-id="${CSS.escape(String(product.id))}"]`);
+  if (!card) {
+    return;
+  }
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.setAttribute("tabindex", "-1");
+  card.focus({ preventScroll: true });
+  card.classList.remove("highlight");
+  // Reading offsetWidth restarts the highlight if the same row is tapped twice.
+  void card.offsetWidth;
+  card.classList.add("highlight");
+  setTimeout(() => card.classList.remove("highlight"), 1600);
 }
 
 // The ⋯ menu in a card's corner: hide the product because it's discontinued,
@@ -744,6 +803,7 @@ function renderSavedCount() {
 }
 
 photoInput.addEventListener("change", () => handlePhoto(photoInput.files[0]));
+seeAllMatchesButton.addEventListener("click", () => resultsHeading.scrollIntoView({ behavior: "smooth", block: "start" }));
 
 canvas.addEventListener("click", (event) => {
   const rect = canvas.getBoundingClientRect();
