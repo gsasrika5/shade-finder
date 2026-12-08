@@ -1,7 +1,7 @@
 // Scores the Makeup tab on real, labeled photos. Each label says where to tap,
 // the product type, and the true shade: a database shade (productId) when the
 // product is in the database, and its color (trueHex) either way.
-import { colorDistance, findClosestProducts, hexToRgb } from "./color.js";
+import { colorDistance, findClosestProducts, hexToRgb } from "./color.js?v=e3ad77a";
 
 // The user sees the closest matches first; the benchmark counts the top 3.
 export const TOP_MATCHES = 3;

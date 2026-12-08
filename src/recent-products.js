@@ -1,7 +1,7 @@
 // Products the user looked at earlier in this tab, newest first, so they can
 // add another product and come back to earlier ones. Kept in session storage
 // like the current search, and limited so photos don't fill it.
-import { isValidSearch } from "./current-search.js";
+import { isValidSearch } from "./current-search.js?v=e3ad77a";
 
 const RECENT_PRODUCTS_STORAGE = "shadeFinder.recentProducts";
 export const MAX_RECENT_PRODUCTS = 5;

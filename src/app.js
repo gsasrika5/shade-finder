@@ -1,5 +1,5 @@
-import { brandCheckLinks } from "./brand-links.js";
-import { forgetSearch, recallSearch, rememberSearch } from "./current-search.js";
+import { brandCheckLinks } from "./brand-links.js?v=e3ad77a";
+import { forgetSearch, recallSearch, rememberSearch } from "./current-search.js?v=e3ad77a";
 import {
   averageColor,
   colorDistance,
@@ -11,30 +11,30 @@ import {
   rgbToHex,
   startingSpot,
   typicalHex,
-} from "./color.js";
-import { renderIdentification } from "./identification-view.js";
-import { correctForWhite, lightTint, whiteSpotProblem } from "./lighting.js";
-import { identifyProduct, IdentifyError } from "./identify.js";
-import { needsSetup } from "./setup.js";
-import { photoProblem } from "./photo-quality.js";
-import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js";
-import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js";
-import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js";
-import { setUpMakeupBarcode } from "./makeup-barcode.js";
-import { describeDifference } from "./shade-difference.js";
-import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js";
-import { shopLinksLine } from "./shop-links.js";
-import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js";
-import { ingredientsCheck } from "./makeup-ingredients.js";
-import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js";
-import { products } from "./products.js";
-import { addRecentProduct, loadRecentProducts, storeRecentProducts } from "./recent-products.js";
-import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
-import { parsePaidPrice, savingsLabel } from "./savings.js";
-import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js";
-import { showSavedCount } from "./side-menu.js";
-import { splitSwatch } from "./swatch.js";
-import { renderTopMatches, topMatchesHeading } from "./top-matches.js";
+} from "./color.js?v=e3ad77a";
+import { renderIdentification } from "./identification-view.js?v=e3ad77a";
+import { correctForWhite, lightTint, whiteSpotProblem } from "./lighting.js?v=e3ad77a";
+import { identifyProduct, IdentifyError } from "./identify.js?v=e3ad77a";
+import { needsSetup } from "./setup.js?v=e3ad77a";
+import { photoProblem } from "./photo-quality.js?v=e3ad77a";
+import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js?v=e3ad77a";
+import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js?v=e3ad77a";
+import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js?v=e3ad77a";
+import { setUpMakeupBarcode } from "./makeup-barcode.js?v=e3ad77a";
+import { describeDifference } from "./shade-difference.js?v=e3ad77a";
+import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js?v=e3ad77a";
+import { shopLinksLine } from "./shop-links.js?v=e3ad77a";
+import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js?v=e3ad77a";
+import { ingredientsCheck } from "./makeup-ingredients.js?v=e3ad77a";
+import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js?v=e3ad77a";
+import { products } from "./products.js?v=e3ad77a";
+import { addRecentProduct, loadRecentProducts, storeRecentProducts } from "./recent-products.js?v=e3ad77a";
+import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js?v=e3ad77a";
+import { parsePaidPrice, savingsLabel } from "./savings.js?v=e3ad77a";
+import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js?v=e3ad77a";
+import { showSavedCount } from "./side-menu.js?v=e3ad77a";
+import { splitSwatch } from "./swatch.js?v=e3ad77a";
+import { renderTopMatches, topMatchesHeading } from "./top-matches.js?v=e3ad77a";
 
 // A first-time visitor answers three quick questions before anything else.
 if (needsSetup()) {

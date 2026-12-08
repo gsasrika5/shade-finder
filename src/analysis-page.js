@@ -1,6 +1,6 @@
 // The Analysis page: draws the three cards from what's saved on this device.
-import { shadeAnalysis, skincareAnalysis } from "./analysis.js";
-import { loadAvoidList } from "./avoid-list.js";
+import { shadeAnalysis, skincareAnalysis } from "./analysis.js?v=e3ad77a";
+import { loadAvoidList } from "./avoid-list.js?v=e3ad77a";
 import {
   addToMyProducts,
   isInMyProducts,
@@ -8,8 +8,8 @@ import {
   MAX_MY_PRODUCTS,
   removeFromMyProducts,
   saveMyProducts,
-} from "./my-products.js";
-import { realProductCard } from "./real-product-card.js";
+} from "./my-products.js?v=e3ad77a";
+import { realProductCard } from "./real-product-card.js?v=e3ad77a";
 import {
   CONCERNS,
   findSkincareForYou,
@@ -18,11 +18,11 @@ import {
   recommendIngredients,
   saveSkincareProfile,
   SKIN_TYPES,
-} from "./skincare-finder.js";
-import { averageColor, colorName, hexToRgb, rgbToHex, typicalHex } from "./color.js";
-import { photoProblem } from "./photo-quality.js";
-import { findFoundations, loadSkin, looksLikeSkin, nearestSkinTone, saveSkin, SKIN_TONES, UNDERTONES } from "./foundation-finder.js";
-import { isHidden, loadHiddenProducts } from "./hidden-products.js";
+} from "./skincare-finder.js?v=e3ad77a";
+import { averageColor, colorName, hexToRgb, rgbToHex, typicalHex } from "./color.js?v=e3ad77a";
+import { photoProblem } from "./photo-quality.js?v=e3ad77a";
+import { findFoundations, loadSkin, looksLikeSkin, nearestSkinTone, saveSkin, SKIN_TONES, UNDERTONES } from "./foundation-finder.js?v=e3ad77a";
+import { isHidden, loadHiddenProducts } from "./hidden-products.js?v=e3ad77a";
 import {
   COLOR_FAMILIES,
   colorsThatSuit,
@@ -34,13 +34,13 @@ import {
   savePalette,
   skinDepth,
   suitsSources,
-} from "./palette.js";
-import { chip } from "./chips.js";
-import { priceText, sourceLink, sourceLinks } from "./product-details.js";
-import { products } from "./products.js";
-import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js";
-import { showSavedCount } from "./side-menu.js";
-import { splitSwatch } from "./swatch.js";
+} from "./palette.js?v=e3ad77a";
+import { chip } from "./chips.js?v=e3ad77a";
+import { priceText, sourceLink, sourceLinks } from "./product-details.js?v=e3ad77a";
+import { products } from "./products.js?v=e3ad77a";
+import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js?v=e3ad77a";
+import { showSavedCount } from "./side-menu.js?v=e3ad77a";
+import { splitSwatch } from "./swatch.js?v=e3ad77a";
 
 const $ = (id) => document.getElementById(id);
 

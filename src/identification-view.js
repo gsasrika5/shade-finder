@@ -1,7 +1,7 @@
 // Shows what the AI found in the photo: the product, its ingredients, and
 // similar products from other brands.
-import { avoidedIngredients, loadAvoidList, makeupPart, makeupWarning } from "./avoid-list.js";
-import { animalTestingBadge, avoidBanner, ingredientList } from "./product-details.js";
+import { avoidedIngredients, loadAvoidList, makeupPart, makeupWarning } from "./avoid-list.js?v=e3ad77a";
+import { animalTestingBadge, avoidBanner, ingredientList } from "./product-details.js?v=e3ad77a";
 
 const FALLBACK_SWATCH = "#d9cfcc";
 

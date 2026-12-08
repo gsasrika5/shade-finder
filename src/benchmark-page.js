@@ -1,8 +1,8 @@
 // The benchmark page: label real photos, then score the Makeup tab on them.
-import { isMiss, missingFromLabel, scorePhoto, searchShades, summarizeRun, TOP_MATCHES } from "./benchmark.js";
-import { colorName, hexToRgb, rgbToHex } from "./color.js";
-import { products } from "./products.js";
-import { readingSize, tappedColor } from "./shade-reading.js";
+import { isMiss, missingFromLabel, scorePhoto, searchShades, summarizeRun, TOP_MATCHES } from "./benchmark.js?v=e3ad77a";
+import { colorName, hexToRgb, rgbToHex } from "./color.js?v=e3ad77a";
+import { products } from "./products.js?v=e3ad77a";
+import { readingSize, tappedColor } from "./shade-reading.js?v=e3ad77a";
 
 const PHOTO_FOLDER = "benchmark/";
 const CATEGORIES = ["lipstick", "foundation", "blush"];

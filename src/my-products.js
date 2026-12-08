@@ -1,7 +1,7 @@
 // "My products": real skincare products the user saved from a scan or a name
 // search, kept on this device so they can be checked against the avoid list
 // any time.
-import { isDateText, SHELF_LIFE_CHOICES } from "./expiry.js";
+import { isDateText, SHELF_LIFE_CHOICES } from "./expiry.js?v=e3ad77a";
 
 const MY_PRODUCTS_STORAGE = "shadeFinder.myProducts";
 const CHANGE_EVENT = "shadeFinder:myProductsChange";

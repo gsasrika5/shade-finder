@@ -3,8 +3,8 @@
 // caution where an ingredient can be hard on that skin type) and real
 // products from Open Beauty Facts that contain them, ordered for the skin
 // type. Saved on this device. General guidance, not medical advice.
-import { isSameProduct, searchByIngredientTags } from "./online-lookup.js";
-import { isFaceSkincare, keyActives } from "./similar-products.js";
+import { isSameProduct, searchByIngredientTags } from "./online-lookup.js?v=e3ad77a";
+import { isFaceSkincare, keyActives } from "./similar-products.js?v=e3ad77a";
 
 const SKINCARE_PROFILE_STORAGE = "shadeFinder.skincareProfile";
 const MAX_INGREDIENTS = 5; // more only when a picked concern would have none

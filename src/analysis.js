@@ -1,11 +1,11 @@
 // The Analysis tab's numbers: what the user's saved skincare has in common
 // and what their saved shades look like. Each function only reads what's
 // passed in, so the page and the tests share them.
-import { checkIngredients } from "./avoid-list.js";
-import { colorName, hexToRgb } from "./color.js";
-import { skincareFlag, skincareFlagGroups } from "./ingredient-flags.js";
-import { ingredientKey } from "./irritation.js";
-import { priceInDollars } from "./product-details.js";
+import { checkIngredients } from "./avoid-list.js?v=e3ad77a";
+import { colorName, hexToRgb } from "./color.js?v=e3ad77a";
+import { skincareFlag, skincareFlagGroups } from "./ingredient-flags.js?v=e3ad77a";
+import { ingredientKey } from "./irritation.js?v=e3ad77a";
+import { priceInDollars } from "./product-details.js?v=e3ad77a";
 
 const TOP_COUNT = 5;
 

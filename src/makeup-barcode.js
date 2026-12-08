@@ -2,11 +2,11 @@
 // names the product (and often lists its ingredients); barcodes don't hold
 // colors, so the shade's color comes from the makeup color data when the
 // scanned name includes a shade it knows, like "Soft Matte Lip Cream London".
-import { makeupWarning } from "./avoid-list.js";
-import { cameraProblem, startScanning } from "./barcode-scanner.js";
-import { labelReader } from "./label-reader.js";
-import { cleanBarcode, lookUpBarcode } from "./online-lookup.js";
-import { ingredientCheck, ingredientList } from "./product-details.js";
+import { makeupWarning } from "./avoid-list.js?v=e3ad77a";
+import { cameraProblem, startScanning } from "./barcode-scanner.js?v=e3ad77a";
+import { labelReader } from "./label-reader.js?v=e3ad77a";
+import { cleanBarcode, lookUpBarcode } from "./online-lookup.js?v=e3ad77a";
+import { ingredientCheck, ingredientList } from "./product-details.js?v=e3ad77a";
 
 const unreachable = "Couldn't reach the product database. Check your internet connection and try again.";
 
