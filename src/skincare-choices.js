@@ -1,6 +1,6 @@
 // The Skincare tab's remembered choices for the dupes demo: "Only show
 // gentle dupes" and the price limit. Shared with the My preferences page.
-import { parsePaidPrice } from "./savings.js?v=515d1ce";
+import { parsePaidPrice } from "./savings.js?v=c6e711a";
 
 const GENTLE_ONLY_STORAGE = "shadeFinder.skincareGentleOnly";
 // Kept apart from the Makeup tab's price limit, since a skincare budget and a

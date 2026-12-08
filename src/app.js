@@ -1,5 +1,5 @@
-import { brandCheckLinks } from "./brand-links.js?v=515d1ce";
-import { forgetSearch, recallSearch, rememberSearch } from "./current-search.js?v=515d1ce";
+import { brandCheckLinks } from "./brand-links.js?v=c6e711a";
+import { forgetSearch, recallSearch, rememberSearch } from "./current-search.js?v=c6e711a";
 import {
   averageColor,
   colorDistance,
@@ -11,30 +11,30 @@ import {
   rgbToHex,
   startingSpot,
   typicalHex,
-} from "./color.js?v=515d1ce";
-import { renderIdentification } from "./identification-view.js?v=515d1ce";
-import { correctForWhite, lightTint, whiteSpotProblem } from "./lighting.js?v=515d1ce";
-import { identifyProduct, IdentifyError } from "./identify.js?v=515d1ce";
-import { needsSetup } from "./setup.js?v=515d1ce";
-import { photoProblem } from "./photo-quality.js?v=515d1ce";
-import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js?v=515d1ce";
-import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js?v=515d1ce";
-import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js?v=515d1ce";
-import { setUpMakeupBarcode } from "./makeup-barcode.js?v=515d1ce";
-import { describeDifference } from "./shade-difference.js?v=515d1ce";
-import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js?v=515d1ce";
-import { shopLinksLine } from "./shop-links.js?v=515d1ce";
-import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js?v=515d1ce";
-import { ingredientsCheck } from "./makeup-ingredients.js?v=515d1ce";
-import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js?v=515d1ce";
-import { products } from "./products.js?v=515d1ce";
-import { addRecentProduct, loadRecentProducts, storeRecentProducts } from "./recent-products.js?v=515d1ce";
-import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js?v=515d1ce";
-import { parsePaidPrice, savingsLabel } from "./savings.js?v=515d1ce";
-import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js?v=515d1ce";
-import { showSavedCount } from "./side-menu.js?v=515d1ce";
-import { splitSwatch } from "./swatch.js?v=515d1ce";
-import { renderTopMatches, topMatchesHeading } from "./top-matches.js?v=515d1ce";
+} from "./color.js?v=c6e711a";
+import { renderIdentification } from "./identification-view.js?v=c6e711a";
+import { correctForWhite, lightTint, whiteSpotProblem } from "./lighting.js?v=c6e711a";
+import { identifyProduct, IdentifyError } from "./identify.js?v=c6e711a";
+import { needsSetup } from "./setup.js?v=c6e711a";
+import { photoProblem } from "./photo-quality.js?v=c6e711a";
+import { hasPreferences, loadPreferences, preferenceFitPercent, savePreferences } from "./preferences.js?v=c6e711a";
+import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js?v=c6e711a";
+import { HIDE_REASONS, hideProduct, isHidden, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js?v=c6e711a";
+import { setUpMakeupBarcode } from "./makeup-barcode.js?v=c6e711a";
+import { describeDifference } from "./shade-difference.js?v=c6e711a";
+import { readingSize, SAMPLE_RADIUS, tappedColor } from "./shade-reading.js?v=c6e711a";
+import { shopLinksLine } from "./shop-links.js?v=c6e711a";
+import { LOOKS, loadPalette, PALETTE_CATEGORIES, paletteColors, paletteMatch, palettePicks } from "./palette.js?v=c6e711a";
+import { ingredientsCheck } from "./makeup-ingredients.js?v=c6e711a";
+import { priceInDollars, priceText, productPhoto, productTags } from "./product-details.js?v=c6e711a";
+import { products } from "./products.js?v=c6e711a";
+import { addRecentProduct, loadRecentProducts, storeRecentProducts } from "./recent-products.js?v=c6e711a";
+import { isSaved, loadSavedShades, storeSavedShades, toggleSavedShade } from "./saved-shades.js?v=c6e711a";
+import { parsePaidPrice, savingsLabel } from "./savings.js?v=c6e711a";
+import { loadSortChoice, saveSortChoice, sortMatches } from "./sorting.js?v=c6e711a";
+import { showSavedCount } from "./side-menu.js?v=c6e711a";
+import { splitSwatch } from "./swatch.js?v=c6e711a";
+import { renderTopMatches, topMatchesHeading } from "./top-matches.js?v=c6e711a";
 
 // A first-time visitor answers three quick questions before anything else.
 if (needsSetup()) {

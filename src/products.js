@@ -1,6 +1,6 @@
 // The real makeup the Makeup tab matches against: one entry per shade, so a
 // photo can match a single shade of a product line.
-import { realMakeup } from "./real-makeup.js?v=515d1ce";
+import { realMakeup } from "./real-makeup.js?v=c6e711a";
 
 export const products = realMakeup.flatMap((line) =>
   line.shades.map(([shade, shadeHex]) => ({

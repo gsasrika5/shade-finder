@@ -882,6 +882,8 @@ button.secondary {
 .gentle-only input {
   width: 20px;
   height: 20px;
+  /* Stays square when the label wraps to two lines on a phone. */
+  flex-shrink: 0;
   accent-color: var(--accent);
 }
 
@@ -2138,3 +2140,4 @@ button.top-match {
   padding: 4px 12px;
   font-size: 0.85rem;
 }
+

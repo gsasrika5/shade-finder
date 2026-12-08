@@ -2,10 +2,10 @@
 // My products, Saved shades, and My ingredients to avoid, under a greeting
 // with the user's name once they've set one. On every screen size it's hidden until the ☰ button
 // slides it in; tapping outside it or pressing Escape closes it again.
-import { loadAvoidList, makeupPart, onAvoidListChange } from "./avoid-list.js?v=515d1ce";
-import { loadMyProducts, onMyProductsChange } from "./my-products.js?v=515d1ce";
-import { loadProfileName } from "./profile.js?v=515d1ce";
-import { loadSavedShades } from "./saved-shades.js?v=515d1ce";
+import { loadAvoidList, makeupPart, onAvoidListChange } from "./avoid-list.js?v=c6e711a";
+import { loadMyProducts, onMyProductsChange } from "./my-products.js?v=c6e711a";
+import { loadProfileName } from "./profile.js?v=c6e711a";
+import { loadSavedShades } from "./saved-shades.js?v=c6e711a";
 
 const menu = document.getElementById("side-menu");
 const toggleButton = document.getElementById("menu-toggle");

@@ -1,11 +1,11 @@
 // The first-visit setup page: one question per step, answers kept here until
 // Finish, then saved where Analysis and the routine read them. Skip leaves
 // everything as it was. Either way the setup won't open by itself again.
-import { chip } from "./chips.js?v=515d1ce";
-import { loadSkin, saveSkin, SKIN_TONES, UNDERTONES } from "./foundation-finder.js?v=515d1ce";
-import { LOOKS, loadPalette, savePalette } from "./palette.js?v=515d1ce";
-import { rememberSetup } from "./setup.js?v=515d1ce";
-import { CONCERNS, loadSkincareProfile, saveSkincareProfile, SKIN_TYPES } from "./skincare-finder.js?v=515d1ce";
+import { chip } from "./chips.js?v=c6e711a";
+import { loadSkin, saveSkin, SKIN_TONES, UNDERTONES } from "./foundation-finder.js?v=c6e711a";
+import { LOOKS, loadPalette, savePalette } from "./palette.js?v=c6e711a";
+import { rememberSetup } from "./setup.js?v=c6e711a";
+import { CONCERNS, loadSkincareProfile, saveSkincareProfile, SKIN_TYPES } from "./skincare-finder.js?v=c6e711a";
 
 const STEPS = 3;
 const $ = (id) => document.getElementById(id);

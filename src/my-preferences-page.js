@@ -2,14 +2,14 @@
 // Skincare tabs remember, a summary of the avoid lists, hidden products, and
 // a way to clear everything. Each change is saved right away, and the tabs
 // read it the next time they open.
-import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js?v=515d1ce";
-import { HIDE_REASONS, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js?v=515d1ce";
-import { loadPreferences, savePreferences } from "./preferences.js?v=515d1ce";
-import { cleanName, forgetEverything, loadProfileName, saveProfileName } from "./profile.js?v=515d1ce";
-import { parsePaidPrice } from "./savings.js?v=515d1ce";
-import { refreshMenuCounts, showGreeting } from "./side-menu.js?v=515d1ce";
-import { loadGentleOnly, loadSkincareMaxPrice, saveGentleOnly, saveSkincareMaxPrice } from "./skincare-choices.js?v=515d1ce";
-import { loadSortChoice, saveSortChoice } from "./sorting.js?v=515d1ce";
+import { describeAvoidList, loadAvoidList, makeupPart } from "./avoid-list.js?v=c6e711a";
+import { HIDE_REASONS, loadHiddenProducts, showProductAgain, storeHiddenProducts } from "./hidden-products.js?v=c6e711a";
+import { loadPreferences, savePreferences } from "./preferences.js?v=c6e711a";
+import { cleanName, forgetEverything, loadProfileName, saveProfileName } from "./profile.js?v=c6e711a";
+import { parsePaidPrice } from "./savings.js?v=c6e711a";
+import { refreshMenuCounts, showGreeting } from "./side-menu.js?v=c6e711a";
+import { loadGentleOnly, loadSkincareMaxPrice, saveGentleOnly, saveSkincareMaxPrice } from "./skincare-choices.js?v=c6e711a";
+import { loadSortChoice, saveSortChoice } from "./sorting.js?v=c6e711a";
 
 const nameInput = document.getElementById("profile-name");
 const makeupMaxPrice = document.getElementById("makeup-max-price");

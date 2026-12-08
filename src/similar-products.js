@@ -2,7 +2,7 @@
 // the same kind (serum, moisturizer, ...) that share a product's key active
 // ingredients. The database has no prices, so these are similar products,
 // not necessarily cheaper ones.
-import { isSameProduct, searchByIngredientTags } from "./online-lookup.js?v=515d1ce";
+import { isSameProduct, searchByIngredientTags } from "./online-lookup.js?v=c6e711a";
 
 const MAX_SIMILAR = 5;
 const MIN_BEFORE_WIDENING = 3;
