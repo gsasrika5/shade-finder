@@ -1,5 +1,5 @@
 // How the matches on screen are ordered, and remembering the user's choice.
-import { priceInDollars } from "./product-details.js?v=c6e711a";
+import { priceInDollars } from "./product-details.js?v=ba21351";
 
 const SORT_STORAGE = "shadeFinder.sortBy";
 export const SORT_CHOICES = ["closest", "price"];

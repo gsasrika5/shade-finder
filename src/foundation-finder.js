@@ -1,7 +1,7 @@
 // The foundation finder on the Analysis tab: real foundation shades closest
 // to the user's skin tone, with ones whose name says they suit the user's
 // undertone moved up. The skin tone and undertone are saved on this device.
-import { colorDistance, findClosestProducts, hexToRgb } from "./color.js?v=c6e711a";
+import { colorDistance, findClosestProducts, hexToRgb } from "./color.js?v=ba21351";
 
 const SKIN_STORAGE = "shadeFinder.skin";
 const MAX_FOUNDATIONS = 6;

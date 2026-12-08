@@ -1,6 +1,6 @@
 // Finding skincare dupes: same type, cheaper, and sharing key ingredients.
-import { checkIngredients, emptyAvoidList } from "./avoid-list.js?v=c6e711a";
-import { skincareWarning } from "./ingredient-flags.js?v=c6e711a";
+import { checkIngredients, emptyAvoidList } from "./avoid-list.js?v=ba21351";
+import { skincareWarning } from "./ingredient-flags.js?v=ba21351";
 
 const MAX_DUPES = 5;
 const MAX_SEARCH_RESULTS = 8;

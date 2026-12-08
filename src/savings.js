@@ -1,5 +1,5 @@
 // How a match's price compares with what the user paid for their product.
-import { priceInDollars } from "./product-details.js?v=c6e711a";
+import { priceInDollars } from "./product-details.js?v=ba21351";
 
 // Turns the "What did you pay?" box into a price, or null when it's empty or
 // not a positive number, so a typo never shows misleading savings.

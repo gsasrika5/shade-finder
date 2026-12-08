@@ -1,8 +1,8 @@
 // The "Check any product's ingredients" section of the Skincare tab: scan a
 // barcode or search Open Beauty Facts by name, and show each product's
 // ingredients with the ones to watch flagged.
-import { loadAvoidList, onAvoidListChange } from "./avoid-list.js?v=c6e711a";
-import { cameraProblem, readBarcodeFromPhoto, startScanning } from "./barcode-scanner.js?v=c6e711a";
+import { loadAvoidList, onAvoidListChange } from "./avoid-list.js?v=ba21351";
+import { cameraProblem, readBarcodeFromPhoto, startScanning } from "./barcode-scanner.js?v=ba21351";
 import {
   addToMyProducts,
   isInMyProducts,
@@ -11,11 +11,11 @@ import {
   onMyProductsChange,
   removeFromMyProducts,
   saveMyProducts,
-} from "./my-products.js?v=c6e711a";
-import { cleanBarcode, lookUpBarcode, searchWithFallback } from "./online-lookup.js?v=c6e711a";
-import { labelReader } from "./label-reader.js?v=c6e711a";
-import { realProductCard } from "./real-product-card.js?v=c6e711a";
-import { findSimilarProducts } from "./similar-products.js?v=c6e711a";
+} from "./my-products.js?v=ba21351";
+import { cleanBarcode, lookUpBarcode, searchWithFallback } from "./online-lookup.js?v=ba21351";
+import { labelReader } from "./label-reader.js?v=ba21351";
+import { realProductCard } from "./real-product-card.js?v=ba21351";
+import { findSimilarProducts } from "./similar-products.js?v=ba21351";
 
 const form = document.getElementById("online-lookup-form");
 const input = document.getElementById("online-lookup-input");

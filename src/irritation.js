@@ -1,7 +1,7 @@
 // "What's irritating my skin?": looks for ingredients that the user's
 // irritating products have in common and their products that worked don't.
 // It finds a pattern, not a cause, so the page says a patch test can confirm.
-import { ingredientWords } from "./avoid-list.js?v=c6e711a";
+import { ingredientWords } from "./avoid-list.js?v=ba21351";
 
 export const MIN_IRRITATED = 2;
 const MAX_SUSPECTS = 8;
