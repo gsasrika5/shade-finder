@@ -4,7 +4,7 @@
 // A price limit, and "My palette first" for the looks and colors picked on
 // the Analysis tab. The real makeup data doesn't reliably say whether a
 // product is cruelty-free or vegan, its undertone, or its dyes.
-import { PALETTE_CATEGORIES, paletteColors, paletteMatch } from "./palette.js?v=ba21351";
+import { PALETTE_CATEGORIES, paletteColors, paletteMatch } from "./palette.js?v=d05706c";
 
 const PREFERENCES_STORAGE = "shadeFinder.preferences";
 

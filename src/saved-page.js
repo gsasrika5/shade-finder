@@ -2,17 +2,17 @@
 // with the same details as a match, how much switching to it saves compared
 // with what they paid, and a way to remove each one. The total saved sits at
 // the top, with a choice of how to sort the shades.
-import { colorName, hexToRgb } from "./color.js?v=ba21351";
-import { loadAvoidList, makeupPart } from "./avoid-list.js?v=ba21351";
-import { ingredientsCheck } from "./makeup-ingredients.js?v=ba21351";
-import { priceText, productPhoto, productTags } from "./product-details.js?v=ba21351";
-import { products } from "./products.js?v=ba21351";
-import { loadSavedShades, setIgnoreSavings, setPaidPrice, storeSavedShades, toggleSavedShade } from "./saved-shades.js?v=ba21351";
-import { orderSavedEntries, parsePaidPrice, SAVINGS_ORDERS, savingsSummary, shadeSavings } from "./savings.js?v=ba21351";
-import { describeDifference } from "./shade-difference.js?v=ba21351";
-import { shopLinksLine } from "./shop-links.js?v=ba21351";
-import { showSavedCount } from "./side-menu.js?v=ba21351";
-import { splitSwatch } from "./swatch.js?v=ba21351";
+import { colorName, hexToRgb } from "./color.js?v=d05706c";
+import { loadAvoidList, makeupPart } from "./avoid-list.js?v=d05706c";
+import { ingredientsCheck } from "./makeup-ingredients.js?v=d05706c";
+import { priceText, productPhoto, productTags } from "./product-details.js?v=d05706c";
+import { products } from "./products.js?v=d05706c";
+import { loadSavedShades, setIgnoreSavings, setPaidPrice, storeSavedShades, toggleSavedShade } from "./saved-shades.js?v=d05706c";
+import { orderSavedEntries, parsePaidPrice, SAVINGS_ORDERS, savingsSummary, shadeSavings } from "./savings.js?v=d05706c";
+import { describeDifference } from "./shade-difference.js?v=d05706c";
+import { shopLinksLine } from "./shop-links.js?v=d05706c";
+import { showSavedCount } from "./side-menu.js?v=d05706c";
+import { splitSwatch } from "./swatch.js?v=d05706c";
 
 const $ = (id) => document.getElementById(id);
 const savedList = $("saved-list");

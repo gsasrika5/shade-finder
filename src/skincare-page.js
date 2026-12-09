@@ -1,11 +1,11 @@
 // The Skincare tab: search for a product you own, then see cheaper products of
 // the same type that share its key ingredients.
-import { checkIngredients, describeAvoidList, loadAvoidList, onAvoidListChange, personalWarning } from "./avoid-list.js?v=ba21351";
-import { animalTestingBadge, ingredientCheck, ingredientList } from "./product-details.js?v=ba21351";
-import { parsePaidPrice, savingsLabel } from "./savings.js?v=ba21351";
-import { loadGentleOnly, loadSkincareMaxPrice, saveGentleOnly, saveSkincareMaxPrice } from "./skincare-choices.js?v=ba21351";
-import { findSkincareDupes, searchSkincare } from "./skincare-match.js?v=ba21351";
-import { skincareProducts } from "./skincare-products.js?v=ba21351";
+import { checkIngredients, describeAvoidList, loadAvoidList, onAvoidListChange, personalWarning } from "./avoid-list.js?v=d05706c";
+import { animalTestingBadge, ingredientCheck, ingredientList } from "./product-details.js?v=d05706c";
+import { parsePaidPrice, savingsLabel } from "./savings.js?v=d05706c";
+import { loadGentleOnly, loadSkincareMaxPrice, saveGentleOnly, saveSkincareMaxPrice } from "./skincare-choices.js?v=d05706c";
+import { findSkincareDupes, searchSkincare } from "./skincare-match.js?v=d05706c";
+import { skincareProducts } from "./skincare-products.js?v=d05706c";
 
 // The picked product is remembered for this tab, so switching to Makeup and
 // back keeps it.

@@ -1,8 +1,8 @@
 // The card for a real product from Open Beauty Facts: photo, brand, name, the
 // user's avoid-list summary, and the full ingredient list folded away. Used by
 // the lookup results and My products.
-import { checkIngredients, personalWarning } from "./avoid-list.js?v=ba21351";
-import { ingredientCheck, ingredientList } from "./product-details.js?v=ba21351";
+import { checkIngredients, personalWarning } from "./avoid-list.js?v=d05706c";
+import { ingredientCheck, ingredientList } from "./product-details.js?v=d05706c";
 
 // action is a button (Save or Remove) shown at the bottom of the card.
 export function realProductCard(product, avoidList, action) {

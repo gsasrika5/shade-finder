@@ -2,11 +2,11 @@
 // ingredient lists, so this looks the product up on Open Beauty Facts and, if
 // it's there, shows its ingredients with flags and the user's avoid list. If
 // it isn't, the user can read the list off a photo of the label instead.
-import { avoidedIngredients, makeupWarning } from "./avoid-list.js?v=ba21351";
-import { googleSearch } from "./brand-links.js?v=ba21351";
-import { labelReader } from "./label-reader.js?v=ba21351";
-import { searchProductsOnline } from "./online-lookup.js?v=ba21351";
-import { avoidBanner, ingredientList } from "./product-details.js?v=ba21351";
+import { avoidedIngredients, makeupWarning } from "./avoid-list.js?v=d05706c";
+import { googleSearch } from "./brand-links.js?v=d05706c";
+import { labelReader } from "./label-reader.js?v=d05706c";
+import { searchProductsOnline } from "./online-lookup.js?v=d05706c";
+import { avoidBanner, ingredientList } from "./product-details.js?v=d05706c";
 
 // What each product line's lookup found, so the answer survives the matches
 // being redrawn (saving a shade redraws them all).

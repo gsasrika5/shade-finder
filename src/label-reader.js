@@ -5,7 +5,7 @@
 //
 // Reading isn't perfect on small, curved, or shiny print, so the text goes
 // into a box the user can fix before the ingredients are checked.
-import { splitIngredients } from "./online-lookup.js?v=ba21351";
+import { splitIngredients } from "./online-lookup.js?v=d05706c";
 
 const LIBRARY_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js";
 const MIN_LETTERS = 8;

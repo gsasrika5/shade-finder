@@ -1,7 +1,7 @@
 // "My ingredients to avoid": which kinds of flags the user cares about, plus
 // ingredients they add themselves (like one they're allergic to). Saved on
 // this device, like the other preferences.
-import { skincareFlag, skincareFlagGroups } from "./ingredient-flags.js?v=ba21351";
+import { skincareFlag, skincareFlagGroups } from "./ingredient-flags.js?v=d05706c";
 
 const AVOID_LIST_STORAGE = "shadeFinder.avoidList";
 const CHANGE_EVENT = "shadeFinder:avoidListChange";

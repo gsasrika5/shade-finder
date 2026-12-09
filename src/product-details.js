@@ -1,6 +1,6 @@
 // Shared pieces of a product's details: its price, photo, tags, animal
 // testing status, and its ingredient list with dyes to watch called out.
-import { dyeFlag, flagLevels } from "./ingredient-flags.js?v=ba21351";
+import { dyeFlag, flagLevels } from "./ingredient-flags.js?v=d05706c";
 
 const LEVEL_ORDER = ["restricted", "irritant", "debated"];
 
@@ -48,7 +48,9 @@ const animalTestingLabels = {
 
 export function animalTestingBadge(status) {
   const badge = document.createElement("p");
-  const knownStatus = status in animalTestingLabels ? status : "unknown";
+  // Object.hasOwn, not `in`: `in` also finds names every object has built in,
+  // so an AI answer like "toString" would show JavaScript code as the label.
+  const knownStatus = Object.hasOwn(animalTestingLabels, status) ? status : "unknown";
   badge.className = `animal-testing animal-testing-${knownStatus}`;
   badge.textContent = animalTestingLabels[knownStatus];
   return badge;

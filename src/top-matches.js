@@ -1,7 +1,7 @@
 // "Your top matches": the first few matches in a small card right under the
 // photo, so on a phone they show without scrolling past the filters and
 // notes. Each row jumps to that match's full card in step 3.
-import { splitSwatch } from "./swatch.js?v=ba21351";
+import { splitSwatch } from "./swatch.js?v=d05706c";
 
 export const TOP_MATCH_COUNT = 3;
 

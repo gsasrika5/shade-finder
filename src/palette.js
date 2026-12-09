@@ -3,9 +3,9 @@
 // in those colors get flagged; foundations don't, since a foundation should
 // match the user's skin, not a look. The skin tone and undertone from the
 // foundation finder suggest colors that suit the user and put them first.
-import { colorDistance, colorName, hexToRgb } from "./color.js?v=ba21351";
-import { nearestSkinTone, SKIN_TONES } from "./foundation-finder.js?v=ba21351";
-import { priceInDollars } from "./product-details.js?v=ba21351";
+import { colorDistance, colorName, hexToRgb } from "./color.js?v=d05706c";
+import { nearestSkinTone, SKIN_TONES } from "./foundation-finder.js?v=d05706c";
+import { priceInDollars } from "./product-details.js?v=d05706c";
 
 const PALETTE_STORAGE = "shadeFinder.palette";
 const PICKS_PER_COLOR = 3;

@@ -1,8 +1,8 @@
 // The "My ingredients to avoid" page: one section for makeup and one for
 // skincare, each with the user's own ingredients and the kinds of flags they
 // care about.
-import { describeAvoidList, loadAvoidList, MAKEUP_GROUPS, makeupPart, saveAvoidList, validateCustom } from "./avoid-list.js?v=ba21351";
-import { skincareFlagGroups } from "./ingredient-flags.js?v=ba21351";
+import { describeAvoidList, loadAvoidList, MAKEUP_GROUPS, makeupPart, saveAvoidList, validateCustom } from "./avoid-list.js?v=d05706c";
+import { skincareFlagGroups } from "./ingredient-flags.js?v=d05706c";
 
 let avoidList = loadAvoidList();
 
